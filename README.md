@@ -1,3 +1,6 @@
+[![pages-build-deployment](https://github.com/jmake/SpicyGreenHouse/actions/workflows/pages/pages-build-deployment/badge.svg)](https://github.com/jmake/SpicyGreenHouse/actions/workflows/pages/pages-build-deployment)
+
+
 ## Instructions for Claude
 
 Do exactly what the user says, when the user says it, in English, with no extras.
