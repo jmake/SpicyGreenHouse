@@ -80,6 +80,7 @@ main{padding-bottom:80px}
 #tmenu{display:flex;flex-direction:column;gap:6px;padding:8px;min-width:170px;max-width:min(320px,calc(100vw - 24px))}
 #ctlBox{display:flex;flex-direction:column;gap:8px}#ctlBox .ctl{flex-wrap:wrap;margin:0!important;display:flex;gap:6px;align-items:center}
 #tmenu .mtabs{display:flex;gap:4px;border-bottom:1px solid #d5dedb;padding-bottom:6px}#tmenu .mtabs button{flex:1;text-align:center;padding:4px 8px}#tmenu .mtabs button.on{background:#173a34;color:#fff;border-color:#173a34}.mpane{display:flex;flex-direction:column;gap:6px}
+#tmenu .about{max-height:min(55vh,420px);overflow:auto;font-size:13px;line-height:1.45;max-width:340px}.about h3{font-size:13px;margin:10px 0 2px}.about h3:first-child{margin-top:0}.about p{margin:0 0 4px}
 #tmenu .mgrp{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut,#6b7a76);margin-top:2px}
 #tmenu .mgrp:first-child{margin-top:0}
 #tmenu button{text-align:left}
@@ -801,7 +802,7 @@ const TOUR=[
  ['#queueS','Shared tasks',"Dose, refill, inspect and tray handling. They are not tied to one plant."],
  ['#robot','Robot',"One robot, one task at a time. It takes the highest-priority task first."],
  ['#log','History',"The latest completed and failed tasks."],
- ['#tourM','Menu',"Holds the tour, the timeline and the controls: pause, speed, retry failed tasks, reset, or add a manual task. Timeline: drag the slider to review any past day; Live returns to the present."]
+ ['#tourM','Menu',"Holds the tours, the timeline and the controls (pause, speed, retry failed tasks, reset, add a manual task). Under Tour, About explains the purpose and workflow of the app."]
 ];
 const outRange=()=>proc.tank<30||proc.ec<RANGE.ec[0]||proc.ec>RANGE.ec[1]||proc.ph<RANGE.ph[0]||proc.ph>RANGE.ph[1];
 const LIVE=[
@@ -861,7 +862,7 @@ function gBack(){if(gi>0){gi--;gShow()}}
 function gEnd(keep){gOn=false;hidePop();try{localStorage.setItem('tourSeen','1')}catch(e){}if(keep!==true)window.scrollTo({top:0,behavior:'smooth'})}
 function gStart(){if(liveOn)liveEnd(true);gOn=true;gi=0;gShow()}
 
-function liveEnd(keep){liveOn=false;hidePop();if(keep!==true)window.scrollTo({top:0,behavior:'smooth'})}
+function liveEnd(keep){liveOn=false;hidePop();try{localStorage.setItem('tourSeen','1')}catch(e){}if(keep!==true)window.scrollTo({top:0,behavior:'smooth'})}
 function liveStart(){
   if(gOn)gEnd(true);
   if(replay)goto(hist.length-1);
@@ -885,6 +886,7 @@ addEventListener('keydown',e=>{
   else if(gOn&&e.key==='ArrowRight')gNext();
   else if(gOn&&e.key==='ArrowLeft')gBack();
 });
+$('aboutB').onclick=()=>{const b=$('aboutBox');b.hidden=!b.hidden;$('aboutB').setAttribute('aria-expanded',String(!b.hidden))};
 $('tourM').onclick=()=>{$('tmenu').hidden=!$('tmenu').hidden};
 $('tmenu').querySelector('.mtabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#tmenu .mtabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('#tmenu .mpane').forEach(p=>p.hidden=p.dataset.p!==b.dataset.t)};
 document.addEventListener('click',e=>{if(!$('tmenu').hidden&&!$('tmenu').contains(e.target)&&!$('tourM').contains(e.target))$('tmenu').hidden=true});
@@ -895,7 +897,7 @@ const render0=render;render=function(){render0();if(tourHold){const st=$('state'
 note('Dashboard started');render();
 let acc=0;
 setInterval(()=>{if(!paused&&!replay&&!tourHold&&!window.__landingOpen){acc+=200*speed;let n=0;while(acc>=1000&&n<5){acc-=1000;n++;step();hist.push(snap());if(hist.length>600)hist.shift()}if(n){render();liveCheck()}}},200);
-const autoTour=()=>{let seen=false;try{seen=!!localStorage.getItem('tourSeen')}catch(e){seen=false}if(!seen)gStart()};
+const autoTour=()=>{let seen=false;try{seen=!!localStorage.getItem('tourSeen')}catch(e){seen=false}if(!seen)liveStart()};
 const arm=()=>{if(window.__landingOpen)window.addEventListener('landingclosed',autoTour,{once:true});else autoTour()};
 if(document.readyState==='complete')arm();else window.addEventListener('load',arm);
 }
@@ -951,12 +953,22 @@ if(document.readyState==='complete')arm();else window.addEventListener('load',ar
   </div>
 </div>
 <div id="dock">
-  <div class="card" id="tmenu" hidden><div class="mtabs" role="tablist"><button type="button" data-t="tour" class="on">Tour</button><button type="button" data-t="time">Time</button><button type="button" data-t="ctl">Controls</button></div><div class="mpane" data-p="tour"><button id="dockG" type="button">Guided tour</button><button id="dockL" type="button">Live tour</button></div><div class="mpane" data-p="time" hidden><button id="tlT" type="button">Timeline</button></div><div class="mpane" data-p="ctl" hidden><div id="ctlBox"><div class="ctl">
+  <div class="card" id="tmenu" hidden><div class="mtabs" role="tablist"><button type="button" data-t="tour" class="on">Tour</button><button type="button" data-t="time">Time</button><button type="button" data-t="ctl">Controls</button></div><div class="mpane" data-p="tour"><button id="aboutB" type="button" aria-expanded="false">About</button><div class="about" id="aboutBox" hidden>
+<h3>What is this?</h3>
+<p>A digital twin of a hydroponic shipping-container farm (NFT lettuce), focused on the robot. It shows how one robot decides and performs the tasks that keep 8 plants growing.</p>
+<h3>Workflow</h3>
+<p>Germination (tray handling) &rarr; Seedlings &rarr; Transplant &rarr; Grow-out &rarr; Harvest &rarr; Clean &rarr; back to Transplant. Dosing and refilling happen when the process values leave their range.</p>
+<h3>How tasks are chosen</h3>
+<p>Events create tasks: a ripe plant creates a harvest, a dirty slot a clean, an empty slot a transplant, a low tank a refill, EC or pH out of range a dose. The robot does one task at a time, highest priority first: dose and refill, then harvest, then transplant and clean, then tray handling, then inspect. Tasks other than dose and refill can fail at random.</p>
+<h3>Reading the views</h3>
+<p>Camera views: what the robot sees, and the active channel. 3D view and floor plan: where the robot is and which plant it works on. Plants and Process values: the state of each plant and of the shared nutrient system. One simulated day takes 1 second at 1x.</p>
+<p>The simulation is a model: detections in the cameras come from the simulated plant state, not from image analysis.</p>
+</div><button id="dockG" type="button">Guided tour</button><button id="dockL" type="button">Live tour</button></div><div class="mpane" data-p="time" hidden><button id="tlT" type="button">Timeline</button></div><div class="mpane" data-p="ctl" hidden><div id="ctlBox"><div class="ctl">
         <button id="pause">Pause</button>
         <button id="retry">Retry failed</button>
         <button id="reset">Reset</button>
       </div>
-      <div class="ctl" style="margin-top:8px"><span>Speed</span><span class="seg" id="spd"><button type="button" data-s="1" class="on">1x</button><button type="button" data-s="2">2x</button><button type="button" data-s="5">5x</button></span></div>
+      <div class="ctl" style="margin-top:8px"><span>Speed</span><span class="seg" id="spd"><button type="button" data-s="0.1">0.1x</button><button type="button" data-s="0.5">0.5x</button><button type="button" data-s="1" class="on">1x</button><button type="button" data-s="2">2x</button></span></div>
       <div class="ctl" style="margin-top:8px">
         <select id="type" aria-label="Task type"><option>inspect</option><option>harvest</option><option>transplant</option><option>refill</option><option>dose</option><option>clean</option></select>
         <button id="add">Add task</button>
