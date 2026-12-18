@@ -962,7 +962,6 @@ if(document.readyState==='complete')arm();else window.addEventListener('load',ar
 <p>Events create tasks: a ripe plant creates a harvest, a dirty slot a clean, an empty slot a transplant, a low tank a refill, EC or pH out of range a dose. The robot does one task at a time, highest priority first: dose and refill, then harvest, then transplant and clean, then tray handling, then inspect. Tasks other than dose and refill can fail at random.</p>
 <h3>Reading the views</h3>
 <p>Camera views: what the robot sees, and the active channel. 3D view and floor plan: where the robot is and which plant it works on. Plants and Process values: the state of each plant and of the shared nutrient system. One simulated day takes 1 second at 1x.</p>
-<p>The simulation is a model: detections in the cameras come from the simulated plant state, not from image analysis.</p>
 </div><button id="dockG" type="button">Guided tour</button><button id="dockL" type="button">Live tour</button></div><div class="mpane" data-p="time" hidden><button id="tlT" type="button">Timeline</button></div><div class="mpane" data-p="ctl" hidden><div id="ctlBox"><div class="ctl">
         <button id="pause">Pause</button>
         <button id="retry">Retry failed</button>
