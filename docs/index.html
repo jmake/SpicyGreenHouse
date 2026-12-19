@@ -133,6 +133,22 @@ body.panel-open .panel{display:block}
 .panel h2{color:#e8f0ee}
 #camBody[hidden]{display:none}
 #tmenu .about .crop{font-size:12.5px;color:var(--mute)}
+/* plants table: fit the card width on narrow screens */
+#plants{overflow-x:hidden}#plants table{table-layout:fixed;width:100%}
+#plants th,#plants td{padding:7px 3px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#plants th:nth-child(1){width:12%}#plants th:nth-child(2){width:17%}#plants th:nth-child(3){width:13%}#plants th:nth-child(4){width:20%}#plants th:nth-child(5){width:15%}#plants th:nth-child(6){width:23%}
+#plants td:nth-child(6){white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word;line-height:1.2}
+#plants .bar{min-width:0;width:100%}
+/* tour spinner: shows that something is happening between steps */
+@keyframes tspin{to{transform:rotate(360deg)}}
+.tspin{width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:tspin .8s linear infinite;flex:none}
+#tload{touch-action:none;overscroll-behavior:contain;position:fixed;inset:0;z-index:1003;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.18)}
+#tload .tspin{width:42px;height:42px;border-width:5px;background:transparent}
+#twait{position:fixed;left:12px;bottom:14px;z-index:1001;display:none;align-items:center;gap:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:7px 12px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+#tpop.busy .tf button{opacity:.5;pointer-events:none}
+#plants th:nth-child(6),#plants td:nth-child(6){text-align:center}
+#twblock{position:fixed;inset:0;z-index:1000;display:none;touch-action:none;overscroll-behavior:contain;background:rgba(0,0,0,.06)}
+#twait{z-index:1004}#twait button{font:inherit;font-size:12px;padding:4px 10px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink)}
 
 #res{position:fixed;inset:0;z-index:9000;background:var(--bg);color:var(--ink);overflow:auto;-webkit-overflow-scrolling:touch;padding:env(safe-area-inset-top) 0 40px}
 #res[hidden]{display:none}
@@ -4012,7 +4028,8 @@ function createRobotLab(farm, ops) {
     const rows = Object.entries(U.dur).sort((a, b) => b[1].n - a[1].n).map(([t, d]) => `<tr><td>${HARVEST_VERB[t] || t}</td><td>${d.n}</td><td>${(d.sum / d.n).toFixed(1)} s</td></tr>`).join('');
     $('rlT').innerHTML = '<tr><th>Task type</th><th>Done</th><th>Mean time</th></tr>' + (rows || '<tr><td colspan="3" class="mute">Waiting for the first completed task.</td></tr>');
   }
-  farm.viewer.onFrame(dt => { track(dt); acc += dt; if (acc < 0.12) return; acc = 0; drawSide(); drawJoints(); drawPlan(); drawK(); });
+  farm.viewer.onFrame(dt => { if (ops.hold) return;   /* nothing moves while a tour popup is open */
+    track(dt); acc += dt; if (acc < 0.12) return; acc = 0; drawSide(); drawJoints(); drawPlan(); drawK(); });
   return { dispose() { host.innerHTML = ''; } };
 }
 
@@ -4048,6 +4065,7 @@ function loadCrop(id) {
     const base = ops.onChange; ops.onChange = tick => { base(); if (tick) liveCheck(); };
     Object.assign(app, { farm, ops, ui }); ops.hold = app.hold;
     if (window.ROBOT_MODE) { ui.setCams(true); ui.setDepth(true); }     // robot build: cameras shown, depth by default
+    document.querySelectorAll('details').forEach(d => { d.open = false; });     // every panel starts collapsed (scene panel groups included)
     if (app.lab) app.lab.dispose(); app.lab = window.ROBOT_MODE ? createRobotLab(farm, ops) : null;
     const F = FARMS[id], S = CROPS[id];
     document.title = S.name + ' · Container Farm Twin';
@@ -4086,6 +4104,26 @@ const LIVE = [
   ['proc', () => app.ops.outAny(), '#proc', 'A process value needs attention', 'Red means out of range. A dose or refill task is created. EC or pH out of range lowers the health of every growing plant.'],
   ['fail', () => app.ops.tasks.some(t => t.status === 'failed'), '#tourM', 'A task failed', 'Tasks can fail at random. Open the menu and use Retry failed to queue them again.']
 ];
+const tload = document.createElement('div'); tload.id = 'tload'; tload.innerHTML = '<div class="tspin"></div>'; document.body.appendChild(tload);
+const twait = document.createElement('div'); twait.id = 'twait'; twait.innerHTML = '<div class="tspin"></div><span>Live tour: waiting for the next event</span><button type="button" id="twEnd">End tour</button>'; document.body.appendChild(twait);
+const twblock = document.createElement('div'); twblock.id = 'twblock'; document.body.appendChild(twblock);   // transparent blocker: the page cannot be used while waiting
+twait.querySelector('#twEnd').onclick = () => liveEnd(true);
+/* Spinner between steps: shown at once on tap (the step runs after the next paint), hidden when the next popup is drawn. */
+let spinT0 = 0, spinTimer = 0;
+const showSpin = () => { spinT0 = performance.now(); clearTimeout(spinTimer); tload.style.display = 'flex'; tpop.classList.add('busy'); };
+/* The spinner stays (and blocks the page) for at least 800 ms, long enough for the camera views and the tour step to finish settling. */
+const hideSpin = () => { if (tload.style.display !== 'flex') return; clearTimeout(spinTimer); spinTimer = setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => { tload.style.display = 'none'; tpop.classList.remove('busy'); })), Math.max(0, 800 - (performance.now() - spinT0))); };
+const spinOn = () => tload.style.display === 'flex' || twblock.style.display === 'block';
+['touchmove', 'wheel'].forEach(t => addEventListener(t, e => { if (spinOn()) e.preventDefault(); }, { passive: false, capture: true }));   // no scrolling while the spinner shows
+addEventListener('keydown', e => { if (spinOn()) { e.preventDefault(); e.stopPropagation(); } }, true);
+['pointerdown', 'click'].forEach(t => addEventListener(t, e => { if (spinOn() && !(e.target.closest && e.target.closest('#twait'))) { e.preventDefault(); e.stopPropagation(); } }, true));
+let twTimer = 0;
+/* Waiting chip only after the first tour popup (never right after the landing page); its blocker lasts at most 3 s so the page can never stay locked. */
+const syncWait = () => {
+  const on = liveOn && !curSel && liveSeen.size > 0 && !window.__landingOpen; clearTimeout(twTimer);
+  twait.style.display = on ? 'flex' : 'none'; twblock.style.display = on ? 'block' : 'none';
+  if (on) twTimer = setTimeout(() => { twblock.style.display = 'none'; }, 3000);
+};
 const tmask = document.createElement('div'); tmask.id = 'tmask';
 const tspot = document.createElement('div'); tspot.id = 'tspot';
 const tpop = document.createElement('div'); tpop.id = 'tpop'; tpop.setAttribute('role', 'dialog'); tpop.setAttribute('aria-live', 'polite');
@@ -4105,20 +4143,26 @@ function place() {
   tpop.style.top = top + 'px'; tpop.style.left = clampN(r.left, 8, Math.max(8, vw - pw - 8)) + 'px';
 }
 function showPop(sel, title, text, count, btns) {
-  curSel = sel; setHold(true);
+  curSel = sel; tourSuspend(); setHold(true);
   const el = document.querySelector(sel), t = el.closest('section') || el;
-  const dd = el.closest('details'); if (dd && !dd.open) dd.open = true;     // collapsed section: open it so the tour can point at it
+  const dd = el.closest('details');
+  tourOpened.forEach(d => { if (d !== dd) d.open = false; }); tourOpened = tourOpened.filter(d => d === dd);   // close the section of the previous step
+  if (dd && !dd.open) { dd.open = true; tourOpened.push(dd); }      // collapsed section: open it so the tour can point at it
   tmask.style.display = 'block';
   tpop.innerHTML = '<h3></h3><p></p><div class="tf"><span class="tc"></span></div>';
   tpop.querySelector('h3').textContent = title; tpop.querySelector('p').textContent = text; tpop.querySelector('.tc').textContent = count;
   const f = tpop.querySelector('.tf');
-  btns.forEach(b => { const x = document.createElement('button'); x.textContent = b[0]; if (b[2]) x.className = 'pri'; x.onclick = b[1]; f.appendChild(x); });
+  btns.forEach(b => { const x = document.createElement('button'); x.textContent = b[0]; if (b[2]) x.className = 'pri'; x.onclick = () => { showSpin(); setTimeout(() => requestAnimationFrame(() => { try { b[1](); } finally { hideSpin(); syncWait(); } }), 0); }; f.appendChild(x); });
   tpop.style.display = 'block';
   t.scrollIntoView({ block: t.getBoundingClientRect().height > innerHeight * 0.6 ? 'start' : 'center', behavior: 'auto' });
-  place();
+  place(); hideSpin(); syncWait();
   const pb = f.querySelector('.pri'); if (pb) pb.focus({ preventScroll: true });
 }
-function hidePop() { curSel = null; tmask.style.display = tspot.style.display = tpop.style.display = 'none'; setHold(!!window.__landingOpen); }
+/* While a tour popup is open the camera views are switched off (less GPU work, so Next / Continue respond at once); they come back when it closes. */
+let tourCams = null, tourOpened = [];   // sections opened by a tour step (closed again when the tour popup closes)
+function tourSuspend() { try { const u = app.ui; if (tourCams === null && u && u.camsOn) { tourCams = { depth: u.depth }; u.setCams(false); } } catch (e) { tourCams = null; } }
+function tourResume() { try { if (tourCams) { const d = tourCams.depth; tourCams = null; app.ui.setCams(true); if (d) app.ui.setDepth(true); } } catch (e) { tourCams = null; } }
+function hidePop() { tourOpened.forEach(d => { d.open = false; }); tourOpened = []; if (!window.__landingOpen) tourResume(); curSel = null; tmask.style.display = tspot.style.display = tpop.style.display = 'none'; setHold(!!window.__landingOpen); syncWait(); }
 
 function gShow() {
   const s = TOUR[gi], last = gi === TOUR.length - 1, b = [['Skip', gEnd]];
@@ -4134,7 +4178,14 @@ function liveEnd(keep) { liveOn = false; hidePop(); try { localStorage.setItem('
 function liveStart() {
   if (gOn) gEnd(true);
   if (app.ops.replay) app.ops.goto(app.ops.hist.length - 1);
-  app.ops.paused = false; liveOn = true; liveSeen = new Set(); liveCheck();
+  app.ops.paused = false; liveOn = true; liveSeen = new Set();
+  const attempt = () => { try { liveCheck(); } catch (e) { try { app.ops.toast('Tour error: ' + e.message); } catch (x) { /* no toast */ } } syncWait(); };
+  attempt();
+  /* Watchdog: if no popup appeared (slow device, a hold left over from the landing page), release the hold and try again. */
+  let tries = 0; const iv = setInterval(() => {
+    if (!liveOn || liveSeen.size > 0 || ++tries > 12) { clearInterval(iv); return; }
+    if (!curSel) { if (app.hold && !window.__landingOpen && !gOn) setHold(false); attempt(); }
+  }, 700);
 }
 function liveCheck() {
   if (!liveOn || app.hold) return;
@@ -4170,7 +4221,7 @@ $('modeB').textContent = LITE ? 'Try hyper-real mode' : 'Switch to light mode';
 $('modeB').onclick = () => { location.search = '?crop=' + app.cropId + '&lite=' + (LITE ? 0 : 1); };
 
 /* ---------- 5. boot ---------- */
-function autoTour() { let seen = false; try { seen = !!localStorage.getItem('tourSeen'); } catch (e) { seen = false; } if (!seen && !window.ROBOT_MODE) liveStart(); /* robot build: the simulation runs at once; tours start from the menu */ }
+function autoTour() { let seen = false; try { seen = !!localStorage.getItem('tourSeen'); } catch (e) { seen = false; } if (window.ROBOT_MODE || !seen) liveStart(); /* robot build: the live tour starts after every landing page */ }
 function arm() { if (window.__landingOpen) { setHold(true); window.addEventListener('landingclosed', () => { setHold(false); autoTour(); }, { once: true }); } else autoTour(); }
 (function () {
   let started = false;
