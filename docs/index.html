@@ -169,6 +169,10 @@ body.noscroll #dock{z-index:2147483000}   /* the menu stays reachable in full sc
 .selOpt{padding:9px 10px;border-radius:8px;font-size:15px}
 .selOpt.on{background:#1b6fa8;color:#fff;font-weight:600}
 
+.walkBtn{position:absolute;left:10px;bottom:42px;z-index:5;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.45);color:#fff;font-size:16px;line-height:1;padding:0;opacity:.7}
+.walkPad{position:absolute;left:10px;bottom:80px;z-index:5;width:96px;height:96px;border-radius:50%;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.4);touch-action:none}
+.walkKnob{position:absolute;left:30px;top:30px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.75);pointer-events:none}
+
 #res{position:fixed;inset:0;z-index:9000;background:var(--bg);color:var(--ink);overflow:auto;-webkit-overflow-scrolling:touch;padding:env(safe-area-inset-top) 0 40px}
 #res[hidden]{display:none}
 #res .wrap{max-width:900px;margin:0 auto;padding:14px 16px}
@@ -3671,6 +3675,34 @@ function createFarmScene(CROP_ID, host, robotKey) {
     cam.lowerRadiusLimit = i.lr; cam.upperRadiusLimit = i.ur; cam.lowerBetaLimit = i.lb; cam.upperBetaLimit = i.ub; cam.panningSensibility = i.pan; cam.fov = i.fov;
     container.setCutaway(i.cut);
   };
+  /* ---------- interior walk: arrow keys / WASD on desktop, a small hidden joystick on touch screens. Stays inside the aisle. ---------- */
+  const walk = { fwd: 0, str: 0, keys: {} };
+  const mvBtn = document.createElement('button'); mvBtn.type = 'button'; mvBtn.className = 'walkBtn'; mvBtn.textContent = '\u2725'; mvBtn.setAttribute('aria-label', 'Move camera'); mvBtn.style.display = 'none';
+  const mvPad = document.createElement('div'); mvPad.className = 'walkPad'; mvPad.style.display = 'none'; mvPad.innerHTML = '<div class="walkKnob"></div>';
+  host.appendChild(mvBtn); host.appendChild(mvPad);
+  const knob = mvPad.firstChild;
+  mvBtn.onclick = () => { mvPad.style.display = mvPad.style.display === 'none' ? 'block' : 'none'; };
+  ['pointerdown', 'touchstart', 'mousedown'].forEach(ev => { mvBtn.addEventListener(ev, e => e.stopPropagation()); mvPad.addEventListener(ev, e => e.stopPropagation()); });
+  let padId = null;
+  const padSet = e => { const r = mvPad.getBoundingClientRect(), R = r.width / 2; let dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R); const l = Math.hypot(dx, dy); if (l > R * 0.7) { dx *= R * 0.7 / l; dy *= R * 0.7 / l; } knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; walk.str = dx / (R * 0.7); walk.fwd = -dy / (R * 0.7); };
+  const padEnd = () => { padId = null; knob.style.transform = ''; walk.fwd = walk.str = 0; };
+  mvPad.addEventListener('pointerdown', e => { padId = e.pointerId; mvPad.setPointerCapture(e.pointerId); padSet(e); e.preventDefault(); });
+  mvPad.addEventListener('pointermove', e => { if (e.pointerId === padId) padSet(e); });
+  mvPad.addEventListener('pointerup', padEnd); mvPad.addEventListener('pointercancel', padEnd);
+  const keyMap = { ArrowUp: 'f', w: 'f', W: 'f', ArrowDown: 'b', s: 'b', S: 'b', ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r' };
+  const onKey = down => e => { const k = keyMap[e.key]; if (!k || !inter || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || ''))) return; walk.keys[k] = down; e.preventDefault(); };
+  const kd = onKey(true), ku = onKey(false); window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
+  viewer.onFrame(() => {
+    mvBtn.style.display = inter ? 'block' : 'none'; if (!inter) { mvPad.style.display = 'none'; return; }
+    const k = walk.keys, f = walk.fwd + (k.f ? 1 : 0) - (k.b ? 1 : 0), s = walk.str + (k.r ? 1 : 0) - (k.l ? 1 : 0);
+    if (!f && !s) return;
+    const cam = viewer.camera, dt = Math.min(0.05, viewer.engine.getDeltaTime() / 1000), sp = 1.1, S = CONTAINER_SPEC;
+    const fx = -Math.cos(cam.alpha), fz = -Math.sin(cam.alpha), fl = Math.hypot(fx, fz) || 1, ux = fx / fl, uz = fz / fl;       // horizontal view direction; right = (uz, -ux)
+    const m = Math.min(1, Math.hypot(f, s)), n = Math.hypot(f, s) || 1, a = f / n * m * sp * dt, b = s / n * m * sp * dt, t = cam.target.clone();
+    t.x = Math.max(-S.innerHalfLength + 0.35, Math.min(S.innerHalfLength - 0.35, t.x + ux * a + uz * b));
+    t.z = Math.max(-0.35, Math.min(0.35, t.z + uz * a - ux * b));
+    cam.setTarget(t, false, false, true);
+  });
   farm.aspectScale = () => (canvas.clientWidth && canvas.clientWidth < canvas.clientHeight * 1.1 ? 0.62 : 1);
   const plantMeshIndex = new Map();
   plants.forEach((p, i) => p.plant.meshes.forEach(m => plantMeshIndex.set(m, i)));
@@ -3707,7 +3739,7 @@ function createFarmScene(CROP_ID, host, robotKey) {
   farm.selectPlant(0, false); robot.setGoal(robotSpec.home);
   { const o = FARM.overview; viewer.camera.target = V3(...o[3]); viewer.camera.alpha = o[0]; viewer.camera.beta = o[1]; viewer.camera.radius = o[2] * farm.aspectScale(); }
   farm.dispose = () => {
-    farm.disposed = true; sequencer.stop(); viewer.dispose();
+    farm.disposed = true; sequencer.stop(); viewer.dispose(); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); mvBtn.remove(); mvPad.remove();
     [...document.body.children].forEach(el => { if (!bodyBefore.has(el)) el.remove(); });
     canvas.remove();
   };
