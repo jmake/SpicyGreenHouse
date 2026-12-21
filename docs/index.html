@@ -133,6 +133,41 @@ body.panel-open .panel{display:block}
 .panel h2{color:#e8f0ee}
 #camBody[hidden]{display:none}
 #tmenu .about .crop{font-size:12.5px;color:var(--mute)}
+/* plants table: fit the card width on narrow screens */
+#plants{overflow-x:hidden}#plants table{table-layout:fixed;width:100%}
+#plants th,#plants td{padding:7px 3px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#plants th:nth-child(1){width:12%}#plants th:nth-child(2){width:17%}#plants th:nth-child(3){width:13%}#plants th:nth-child(4){width:20%}#plants th:nth-child(5){width:15%}#plants th:nth-child(6){width:23%}
+#plants td:nth-child(6){white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word;line-height:1.2}
+#plants .bar{min-width:0;width:100%}
+/* tour spinner: shows that something is happening between steps */
+@keyframes tspin{to{transform:rotate(360deg)}}
+.tspin{width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:tspin .8s linear infinite;flex:none}
+#tload{touch-action:none;overscroll-behavior:contain;position:fixed;inset:0;z-index:1003;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.18)}
+#tload .tspin{width:42px;height:42px;border-width:5px;background:transparent}
+#twait{position:fixed;left:12px;bottom:14px;z-index:1001;display:none;align-items:center;gap:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:7px 12px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+#tpop.busy .tf button{opacity:.5;pointer-events:none}
+#plants th:nth-child(6),#plants td:nth-child(6){text-align:center}
+#twblock{position:fixed;inset:0;z-index:1000;display:none;touch-action:none;overscroll-behavior:contain;background:rgba(0,0,0,.06)}
+#twait{z-index:1004}#twait button{font:inherit;font-size:12px;padding:4px 10px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink)}
+/* interior camera on-screen display */
+.camstamp{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:10px 14px;font:600 clamp(11px,2.6vw,16px)/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.6);letter-spacing:.06em;z-index:2}
+.camstamp .cs-l::before{content:"";display:inline-block;width:.6em;height:.6em;border-radius:50%;background:#e53935;margin-right:.5em;vertical-align:baseline}
+.camstamp .cs-b{display:flex;justify-content:space-between;gap:12px}
+@keyframes recblink{0%,55%{opacity:1}56%,100%{opacity:0}}
+.camstamp .cs-l::before{animation:recblink 1.2s steps(1,end) infinite}
+
+body.noscroll #dock{z-index:2147483000}   /* the menu stays reachable in full screen (it holds the exit button) */
+
+/* hyper-real submenu */
+#hyperPane .hy-top{display:flex;gap:6px;align-items:baseline;font-size:12px;margin:2px 0 6px}#hyperPane .hy-row{display:flex;gap:4px;margin-bottom:6px}#hyperPane .hy-row button{flex:1;padding:4px 2px;font-size:12px}#hyperPane .hy-it{display:flex;align-items:center;gap:8px;padding:5px 2px;font-size:13px;border-top:1px solid #e3e9e7}#hyperPane .hy-it span{flex:1}#hyperPane .hy-it em{font-style:normal;font-size:11px;color:#5b6b66;min-width:44px;text-align:right}
+#tmenu .mtabs{flex-wrap:wrap}#tmenu .mtabs button{padding:4px 6px;font-size:13px}
+
+.selBtn{font:600 14px system-ui,sans-serif;padding:6px 12px;border:1px solid var(--line,#ccc);border-radius:10px;background:var(--card,#fff);color:inherit}
+#selPop{position:fixed;z-index:9999;width:240px;max-height:60vh;overflow:auto;background:var(--card,#fff);border:1px solid var(--line,#ccc);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.25);padding:4px}
+#selPop[hidden]{display:none}
+.selGrp{font:600 11px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;opacity:.55;padding:8px 10px 2px}
+.selOpt{padding:9px 10px;border-radius:8px;font-size:15px}
+.selOpt.on{background:#1b6fa8;color:#fff;font-weight:600}
 
 #res{position:fixed;inset:0;z-index:9000;background:var(--bg);color:var(--ink);overflow:auto;-webkit-overflow-scrolling:touch;padding:env(safe-area-inset-top) 0 40px}
 #res[hidden]{display:none}
@@ -185,7 +220,7 @@ details.sec>summary{text-align:left;align-items:flex-start;padding-right:40px}
 </style>
 </head>
 <body>
-<div id="lp" role="dialog" aria-label="Welcome"><h1>HydroBot · Container Farm Twin</h1><div class="lp-row"><div class="lp-p"><div class="lp-b" id="lpA"></div></div></div></div>
+<div id="lp" role="dialog" aria-label="Welcome"><h1>HydroBot</h1><div class="lp-row"><div class="lp-p"><div class="lp-b" id="lpA"></div></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/babylonjs@9.40.0/babylon.js"></script>
 <script>
 /* ======================= LANDING PAGE (from index_v3, independent of the app code) =======================
@@ -212,7 +247,7 @@ window.__LANDING_LITE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
   el.id = 'lp';
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-label', 'Welcome');
-  if (fresh) el.innerHTML = '<h1>HydroBot \u00B7 Container Farm Twin</h1>' +
+  if (fresh) el.innerHTML = '<h1>HydroBot</h1>' +
     '<div class="lp-row">' +
     '<div class="lp-p"><div class="lp-b" id="lpA"></div></div>' +
     '</div>';
@@ -240,9 +275,9 @@ window.__LANDING_LITE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
 
   var raf = [], engine = null;
 
-  // ---- 1. Babylon.js (hydroponic lettuce) ----
+  // ---- 1. Babylon.js (current app lettuce: createPlant + createPlantStand from plant.js) ----
   var buildGen = (function* () {
-    var B = window.BABYLON, host = document.getElementById('lpA'), NB = 18, NU = 12, NV = 8;
+    var B = window.BABYLON, host = document.getElementById('lpA');
     if (!B) return;
     try {
       var cv = document.createElement('canvas'); cv.width = 240; cv.height = 240; host.appendChild(cv);
@@ -251,108 +286,37 @@ window.__LANDING_LITE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
       engine.setHardwareScalingLevel(1 / Math.min(window.devicePixelRatio || 1, 2)); engine.resize();
       var V = function (x, y, z) { return new B.Vector3(x, y, z); }, C3 = function (r, g, b) { return new B.Color3(r, g, b); };
       var sc = new B.Scene(engine); sc.clearColor = new B.Color4(0.17, 0.33, 0.30, 1);
-      var cam = new B.ArcRotateCamera('lc', 0.6, 1.0, 4.9, V(0, 0.2, 0), sc); cam.minZ = 0.1; cam.maxZ = 20; cam.fov = 0.75;
-      var hemi = new B.HemisphericLight('lh', V(0, 1, 0), sc); hemi.intensity = 0.65; hemi.groundColor = C3(0.2, 0.28, 0.25);
-      var key = new B.DirectionalLight('lk', V(-0.5, -1, -0.45), sc); key.position = V(3, 6, 2.7); key.intensity = 0.9; key.diffuse = C3(1, 0.97, 0.9);
-      var rim = new B.DirectionalLight('lr', V(0.6, -0.4, 0.8), sc); rim.intensity = 0.55; rim.diffuse = C3(0.7, 0.9, 1); rim.specular = C3(0.5, 0.7, 0.8);
-      yield 0.16;
+      var cam = new B.ArcRotateCamera('lc', 0.6, 1.0, 1.0, V(0, -0.02, 0), sc); cam.minZ = 0.01; cam.maxZ = 10; cam.fov = 0.75;
+      var hemi = new B.HemisphericLight('lh', V(0, 1, 0), sc); hemi.intensity = 0.8; hemi.groundColor = C3(0.25, 0.32, 0.29);
+      var key = new B.DirectionalLight('lk', V(-0.5, -1, -0.45), sc); key.position = V(0.5, 1, 0.45); key.intensity = 1.2; key.diffuse = C3(1, 0.97, 0.9);
+      var rim = new B.DirectionalLight('lr', V(0.6, -0.4, 0.8), sc); rim.intensity = 0.6; rim.diffuse = C3(0.7, 0.9, 1);
+      yield 0.2;
       var sg = new B.ShadowGenerator(1024, key); sg.useBlurExponentialShadowMap = true; sg.blurKernel = 14; sg.setDarkness(0.45);
-      var mat = function (n, c, spec, a) { var m = new B.StandardMaterial(n, sc); m.diffuseColor = c; m.specularColor = C3(spec, spec, spec); if (a !== undefined) m.alpha = a; return m; };
-      // channel + water
-      var white = mat('lw', C3(0.72, 0.76, 0.75), 0.15);
-      var box = function (n, w, h, d, x, y, z, m, recv) { var b = B.MeshBuilder.CreateBox(n, { width: w, height: h, depth: d }, sc); b.position.set(x, y, z); b.material = m; if (recv) b.receiveShadows = true; return b; };
-      box('cb', 2.5, 0.06, 1.1, 0, -0.57, 0, white); box('ce1', 0.06, 0.56, 1.1, -1.22, -0.3, 0, white); box('ce2', 0.06, 0.56, 1.1, 1.22, -0.3, 0, white);
-      box('lid1', 0.86, 0.05, 1.0, -0.77, -0.01, 0, white, true); box('lid2', 0.86, 0.05, 1.0, 0.77, -0.01, 0, white, true);
-      box('lid3', 0.68, 0.05, 0.16, 0, -0.01, 0.42, white, true); box('lid4', 0.68, 0.05, 0.16, 0, -0.01, -0.42, white, true);
-      var wm = mat('lwm', C3(0.35, 0.68, 0.82), 1, 0.3); wm.specularPower = 128; wm.emissiveColor = C3(0.05, 0.12, 0.15);
-      box('water', 2.38, 0.5, 1.0, 0, -0.29, 0, wm);
-      yield 0.26;
-      // net cup, medium
-      var cm = mat('lcm', C3(0.1, 0.1, 0.11), 0.3);
-      var cup = B.MeshBuilder.CreateCylinder('cup', { diameterTop: 0.62, diameterBottom: 0.42, height: 0.42, tessellation: 32 }, sc); cup.position.y = -0.07; cup.material = cm; cup.receiveShadows = true;
-      var rimM = B.MeshBuilder.CreateCylinder('crim', { diameter: 0.7, height: 0.03, tessellation: 32 }, sc); rimM.position.y = 0.15; rimM.material = cm;
-      var med = B.MeshBuilder.CreateCylinder('med', { diameter: 0.56, height: 0.02, tessellation: 32 }, sc); med.position.y = 0.145; med.receiveShadows = true;
-      var mm = mat('lmm', C3(0.36, 0.3, 0.25), 0.02); med.material = mm;
-      var seed = B.MeshBuilder.CreateSphere('lseed', { diameter: 0.12, segments: 8 }, sc); seed.position.y = 0.2; seed.scaling.y = 0.7; seed.material = mat('lsm', C3(0.55, 0.4, 0.22), 0.1);
-      sg.addShadowCaster(cup); sg.addShadowCaster(rimM);
-      yield 0.34;
-      // roots (one merged mesh)
-      var rp = [], k, j;
-      function rnd(a) { var x = Math.sin(a * 91.7) * 43758.5; return x - Math.floor(x); }
-      for (k = 0; k < 16; k++) {
-        var ang = k / 16 * 6.2832 + rnd(k) * 0.4, rr = 0.06 + 0.12 * rnd(k + 3), len = 0.3 + 0.2 * rnd(k + 7), path = [];
-        for (j = 0; j <= 8; j++) { var t = j / 8; path.push(V(Math.cos(ang) * (rr + 0.2 * t) + 0.04 * Math.sin(t * 9 + k), -len * t * 1.05, Math.sin(ang) * (rr + 0.2 * t) + 0.04 * Math.cos(t * 7 + k))); }
-        rp.push(B.MeshBuilder.CreateTube('r' + k, { path: path, radius: 0.011, tessellation: 5 }, sc));
-        for (var q = 0; q < 2; q++) { var p0 = path[3 + q * 2], br = []; for (j = 0; j <= 4; j++) { var u2 = j / 4; br.push(V(p0.x + Math.cos(ang + 1.2 - q * 2.4) * 0.13 * u2, p0.y - 0.1 * u2, p0.z + Math.sin(ang + 1.2 - q * 2.4) * 0.13 * u2)); } rp.push(B.MeshBuilder.CreateTube('rb' + k + q, { path: br, radius: 0.006, tessellation: 4 }, sc)); }
-      }
-      yield 0.46;
-      var roots = B.Mesh.MergeMeshes(rp, true, true); roots.position.y = -0.27;
-      var rmat = mat('lrm', C3(0.94, 0.9, 0.8), 0.05); rmat.emissiveColor = C3(0.2, 0.19, 0.16); roots.material = rmat;
-      // leaf texture
-      var tx = new B.DynamicTexture('lt', { width: 256, height: 256 }, sc, true), cx = tx.getContext(), gr = cx.createLinearGradient(0, 0, 0, 256);
-      gr.addColorStop(0, '#cfe3b4'); gr.addColorStop(1, '#f2f8de'); cx.fillStyle = gr; cx.fillRect(0, 0, 256, 256);
-      for (k = 0; k < 900; k++) { cx.fillStyle = 'rgba(' + (rnd(k) > 0.5 ? '255,255,235' : '90,130,70') + ',' + (0.04 + 0.05 * rnd(k + 1)) + ')'; cx.fillRect(rnd(k + 2) * 256, rnd(k + 3) * 256, 2 + 5 * rnd(k + 4), 2 + 5 * rnd(k + 5)); }
-      cx.lineCap = 'round';
-      for (k = 0; k < 11; k++) { var y0 = 14 + k * 22; for (var sd = -1; sd <= 1; sd += 2) { cx.strokeStyle = 'rgba(255,255,240,.55)'; cx.lineWidth = 2.2; cx.beginPath(); cx.moveTo(128, y0); cx.quadraticCurveTo(128 + sd * 60, y0 + 6, 128 + sd * 118, y0 + 34); cx.stroke(); cx.strokeStyle = 'rgba(60,100,50,.25)'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(128, y0 + 2); cx.quadraticCurveTo(128 + sd * 60, y0 + 8, 128 + sd * 118, y0 + 36); cx.stroke(); } }
-      var mg = cx.createLinearGradient(118, 0, 138, 0); mg.addColorStop(0, 'rgba(255,255,240,0)'); mg.addColorStop(0.5, 'rgba(255,255,240,.95)'); mg.addColorStop(1, 'rgba(255,255,240,0)'); cx.fillStyle = mg; cx.fillRect(118, 0, 20, 256);
-      tx.update();
-      yield 0.58;
-      // leaves
-      var idx = []; for (var a = 0; a < NU; a++) for (var b = 0; b < NV; b++) { var i0 = a * (NV + 1) + b, i1 = i0 + 1, i2 = i0 + NV + 1, i3 = i2 + 1; idx.push(i0, i2, i1, i1, i2, i3); }
-      var uvs = []; for (a = 0; a <= NU; a++) for (b = 0; b <= NV; b++) uvs.push(b / NV, a / NU);
-      function fill(pos, ph, open) {
-        var n = 0;
-        for (var a = 0; a <= NU; a++) {
-          var u = a / NU, w = Math.pow(Math.sin(Math.PI * Math.pow(u, 0.75)), 0.7) * 0.36;
-          for (var b = 0; b <= NV; b++) {
-            var v = -1 + 2 * b / NV, av = Math.abs(v);
-            var y = (0.2 + 0.5 * (1 - open)) * v * v * w + 0.05 * Math.sin(u * 15 + ph + (v > 0 ? 0 : 1.7)) * av * av * (0.3 + 0.7 * open)
-              - 0.05 * Math.exp(-Math.pow(v * 5, 2)) * Math.sin(Math.PI * u) + 0.6 * (1 - open) * u * u - 0.55 * open * u * u;
-            pos[n++] = v * w; pos[n++] = y; pos[n++] = u - 0.12 * (1 - open) * u * u;
-          }
-        }
-      }
-      var L = [];
-      for (var i = 0; i < NB; i++) {
-        var pos = new Float32Array((NU + 1) * (NV + 1) * 3), nor = new Float32Array(pos.length), ph = i * 1.9;
-        fill(pos, ph, 0.5); B.VertexData.ComputeNormals(pos, idx, nor);
-        var m = new B.Mesh('lf' + i, sc), vd = new B.VertexData(); vd.positions = pos; vd.indices = idx; vd.normals = nor; vd.uvs = uvs; vd.applyToMesh(m, true);
-        var mt = mat('lmt' + i, C3(0.4, 0.7, 0.35), 0.12); mt.diffuseTexture = tx; mt.backFaceCulling = false; mt.twoSidedLighting = true; mt.specularPower = 48;
-        m.material = mt; var pv = new B.TransformNode('lpv' + i, sc); m.parent = pv; sg.addShadowCaster(m);
-        L.push({ p: pv, m: m, mt: mt, pos: pos, nor: nor, ph: ph });
-      }
-      yield 0.78;
-      // post-processing
+      var stand = createPlantStand(sc);                         // lid with hole + water channel, same as the app
+      stand.getChildMeshes().forEach(function (m) { if (/lid/.test(m.name)) sg.addShadowCaster(m); });
+      yield 0.4;
+      var plant = createPlant(sc, { seed: 7, shadow: sg });     // same parametric butterhead as the app
+      yield 0.6;
       try {
         if (window.__LANDING_LITE) throw 0;
         var pipe = new B.DefaultRenderingPipeline('lpipe', true, sc, [cam]); pipe.samples = 4;
         pipe.bloomEnabled = true; pipe.bloomThreshold = 0.9; pipe.bloomWeight = 0.14; pipe.bloomKernel = 48; pipe.bloomScale = 0.5;
-        pipe.imageProcessingEnabled = true; var ip = pipe.imageProcessing; ip.toneMappingEnabled = true; ip.toneMappingType = B.ImageProcessingConfiguration.TONEMAPPING_ACES; ip.exposure = 0.95; ip.contrast = 1.15;
+        pipe.imageProcessingEnabled = true; var ip = pipe.imageProcessing; ip.toneMappingEnabled = true; ip.toneMappingType = B.ImageProcessingConfiguration.TONEMAPPING_ACES; ip.exposure = 1.0;
         ip.vignetteEnabled = true; ip.vignetteWeight = 2.2; ip.vignetteColor = new B.Color4(0, 0.05, 0.04, 0);
-        pipe.depthOfFieldEnabled = true; pipe.depthOfFieldBlurLevel = B.DepthOfFieldEffectBlurLevel.Low;
-        pipe.depthOfField.focalLength = 60; pipe.depthOfField.fStop = 3.2; pipe.depthOfField.focusDistance = 4900; pipe.depthOfField.lensSize = 40;
       } catch (e) {
         sc.imageProcessingConfiguration.toneMappingEnabled = true; sc.imageProcessingConfiguration.toneMappingType = B.ImageProcessingConfiguration.TONEMAPPING_ACES;
       }
       yield 0.88;
-      var frames = 0, sceneReady = false;
+      var frames = 0, sceneReady = false, lastAge = -1, last = performance.now();
       sc.executeWhenReady(function () { sceneReady = true; });
       engine.runRenderLoop(function () {
         frames++;
-        var now = performance.now(), g = gOf(now), t = now * 0.001;
+        var now = performance.now(), g = gOf(now), t = now * 0.001, dt = Math.min(0.05, (now - last) / 1000); last = now;
         cam.alpha = 0.6 + t * 0.35; cam.beta = 1.0 + 0.07 * Math.sin(t * 0.5);
-        var f = fade(g), rg = ease(cl((g - 0.1) / 0.55));
-        seed.scaling.setAll(Math.max(0.001, (1 - cl((g - 0.05) / 0.1)) * f)); seed.scaling.y *= 0.7;
-        roots.scaling.setAll(Math.max(0.001, rg * f));
-        for (var i = 0; i < NB; i++) {
-          var q = leaf(i, g, NB), o = L[i], c = color(q.r, g), open = ease(cl((g - (0.1 + 0.55 * q.r)) / 0.5));
-          var s = Math.max(0.001, q.len * 1.05);
-          o.p.scaling.setAll(s); o.p.position.y = 0.16 + 0.006 * i;
-          o.p.rotation.set(-(Math.PI / 2 - q.tilt) + 0.035 * Math.sin(t * 1.3 + i * 1.7) * q.grow, q.yaw, 0.03 * Math.sin(t * 1.1 + i * 2.3) * q.grow);
-          o.mt.diffuseColor.set(c[0] / 255 * 0.72, c[1] / 255 * 0.74, c[2] / 255 * 0.7); o.mt.emissiveColor.set(c[0] / 255 * 0.06, c[1] / 255 * 0.08, c[2] / 255 * 0.04);
-          fill(o.pos, o.ph, open); B.VertexData.ComputeNormals(o.pos, idx, o.nor);
-          o.m.updateVerticesData(B.VertexBuffer.PositionKind, o.pos, true); o.m.updateVerticesData(B.VertexBuffer.NormalKind, o.nor);
-        }
+        var age = 1 + 31 * ease(cl(g / 0.9)), f = fade(g);           // seedling to full head, then a short fade
+        plant.root.scaling.setAll(Math.max(0.001, f));
+        if (Math.abs(age - lastAge) > 0.45) { plant.setState({ age: age, health: 100, ec: 1.8 }); lastAge = age; }
+        plant.update(dt);
         sc.render();
       });
       while (!sceneReady || frames < 4) yield 0.94;
@@ -400,12 +364,12 @@ window.__LANDING_LITE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
 <main>
 <header>
   <h1><canvas id="hbThumb" width="128" height="128" aria-hidden="true"></canvas>Container Farm Twin</h1>
-  <div class="hdr-r"><select id="cropSel" aria-label="Crop"></select><span class="pill" id="day"></span> <span class="pill run" id="state">Running</span></div>
+  <div class="hdr-r"><select id="cropSel" aria-label="Crop"></select><select id="robSel" aria-label="Robot"></select><span class="pill" id="day"></span> <span class="pill run" id="state">Running</span></div>
 </header>
 <div id="toasts" aria-live="polite"></div>
 
 <section class="card sp card3d" id="card3d">
-  <div class="cardh"><h2>3D view · <span id="cropName"></span></h2><div class="ctl"><button id="ovB" type="button">Overview</button><button id="sceneB" type="button">Scene controls</button><button id="fsB" type="button">Full screen</button></div></div>
+  <div class="cardh"><h2>3D view · <span id="cropName"></span></h2><div class="ctl"><button id="viewB" type="button">Overview</button></div></div>
   <div id="three"></div>
   <p class="empty hint">Drag to rotate, pinch or scroll to zoom, tap a plant to focus it.</p>
 <div class="camin" id="camcard"><div class="cardh"><h2>Camera views</h2><button id="camT" type="button">Hide cameras</button></div>
@@ -461,7 +425,7 @@ window.__LANDING_LITE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
         <select id="type" aria-label="Task type"><option>inspect</option><option>harvest</option><option>transplant</option><option>refill</option><option>dose</option><option>clean</option></select>
         <button id="add">Add task</button>
       </div></div></div>
-  <div class="mpane" data-p="scene" hidden><button id="scenePanelB" type="button">Open scene controls</button><p class="empty" id="modeInfo"></p><button id="modeB" type="button"></button></div>
+  <div class="mpane" data-p="scene" hidden><button id="fsB" type="button">Full screen</button><button id="scenePanelB" type="button">Open scene controls</button><p class="empty" id="modeInfo"></p><button id="modeB" type="button"></button></div>
   </div>
   <div class="card" id="tl" hidden>
     <div class="ctl"><button id="tb" type="button">-1 day</button><input type="range" id="ts" min="0" max="0" value="0" aria-label="Simulation day"><button id="tf" type="button">+1 day</button><button id="tlive" type="button">Live</button><button id="tres" type="button">Resume here</button></div>
@@ -578,7 +542,7 @@ function createNormalMapFromHeight(scene, size, heightAt, { strength = 4 } = {})
     img.data[i] = (nx / len * 0.5 + 0.5) * 255; img.data[i + 1] = (ny / len * 0.5 + 0.5) * 255; img.data[i + 2] = (1 / len * 0.5 + 0.5) * 255; img.data[i + 3] = 255;
   }
   ctx.putImageData(img, 0, 0); tex.update();
-  tex.wrapU = tex.wrapV = B.Texture.WRAP_ADDRESSMODE; tex.anisotropicFilteringLevel = LITE ? 2 : 8;
+  tex.wrapU = tex.wrapV = B.Texture.WRAP_ADDRESSMODE; tex.anisotropicFilteringLevel = LITE ? 2 : 16;
   return tex;
 }
 
@@ -661,7 +625,7 @@ function createCanvasTexture(scene, size, draw, { repeatU = 1, repeatV = 1 } = {
   tex.uScale = repeatU;
   tex.vScale = repeatV;
   tex.wrapU = tex.wrapV = B.Texture.WRAP_ADDRESSMODE;
-  tex.anisotropicFilteringLevel = LITE ? 2 : 8;
+  tex.anisotropicFilteringLevel = LITE ? 2 : 16;
   return tex;
 }
 
@@ -778,12 +742,15 @@ function addShadowCasters(shadow, meshes) {
 
 function createPostProcessing(scene, camera, { ssao = true } = {}) {
   const pipe = new B.DefaultRenderingPipeline('pipe', true, scene, [camera]);
-  pipe.samples = 4; pipe.fxaaEnabled = true;
+  pipe.samples = 4; pipe.fxaaEnabled = false;                          // MSAA only (FXAA on top just blurs)
+  pipe.grainEnabled = true; pipe.grain.intensity = 7; pipe.grain.animated = true;
+  pipe.sharpenEnabled = true; pipe.sharpen.edgeAmount = 0.22; pipe.sharpen.colorAmount = 1;
+  pipe.chromaticAberrationEnabled = true; pipe.chromaticAberration.aberrationAmount = 4; pipe.chromaticAberration.radialIntensity = 1.1;
   pipe.bloomEnabled = true; pipe.bloomThreshold = 0.92; pipe.bloomWeight = 0.22; pipe.bloomKernel = 48; pipe.bloomScale = 0.5;
   pipe.imageProcessingEnabled = true;
   const ip = pipe.imageProcessing;
   ip.toneMappingEnabled = true; ip.toneMappingType = B.ImageProcessingConfiguration.TONEMAPPING_ACES;
-  ip.exposure = 0.88; ip.contrast = 1.18;
+  ip.exposure = 1.0; ip.contrast = 1.18;
   ip.vignetteEnabled = true; ip.vignetteWeight = 1.6; ip.vignetteColor = new B.Color4(0, 0.03, 0.02, 0);
   let ssaoPipe = null;
   if (ssao) {
@@ -2465,13 +2432,13 @@ function createBucketRow(scene, materials, { name, xs, side }) {
   return { root, anchors };
 }
 
-function createContainer(scene, { paintColor = '#dfe5e1', shadow = null, layout = 'nft' } = {}) {
+function createContainer(scene, { paintColor = '#dfe5e1', shadow = null, layout = 'nft', rail: withRail = true } = {}) {
   Object.assign(CONTAINER_SPEC, CONTAINER_DEFAULTS, CONTAINER_LAYOUTS[layout] || {});
   const S = CONTAINER_SPEC, materials = createContainerMaterials(scene, paintColor);
   const root = new B.TransformNode('container', scene);
   const parts = createContainerShell(scene, materials, root);
   const doors = createDoors(scene, materials, root);
-  const rail = createRobotRail(scene, materials); rail.parent = root;
+  if (withRail) { const rail = createRobotRail(scene, materials); rail.parent = root; }   // arm robot only: the other robot models hang from the ceiling or drive on the floor
   const lights = [];
 
   // racks, channels, led bars (2 rows x 2 channels)
@@ -2492,7 +2459,7 @@ function createContainer(scene, { paintColor = '#dfe5e1', shadow = null, layout 
       const channel = createNFTChannel(scene, gutterMaterials, { name: 'channel' + id, length: S.channelLength - 0.1, slotLocalXs: [S.slotXs[first] - cx, S.slotXs[first + 1] - cx] });
       channel.root.parent = root; channel.root.position.set(cx, S.channelTopY - S.channelHeight, rz); channel.root.rotation.z = -0.012;
       const led = createLedBar(scene, materials, { name: 'led' + id, length: S.channelLength - 0.2 }); led.parent = root; led.position.set(cx, S.ledY, rz);
-      let light = LITE ? null : new B.PointLight('ledLight' + id, V3(cx, S.ledY - 0.15, rz), scene); if (light) { light.diffuse = C3('#ffcfe9'); light.intensity = 0.45; light.range = 3.2; light.falloffType = B.Light.FALLOFF_PHYSICAL; lights.push(light); }
+      let light = null; if (light) { light.diffuse = C3('#ffcfe9'); light.intensity = 0.45; light.range = 3.2; light.falloffType = B.Light.FALLOFF_PHYSICAL; lights.push(light); }
       channelObjects.push(channel);
       anchors.channels.push({ id, root: channel.root, rack });
       channel.anchors.forEach((a, i) => anchors.slots.push({ id: 'P' + (row * 4 + first + i + 1), channel: id, node: a }));
@@ -2527,7 +2494,6 @@ function createContainer(scene, { paintColor = '#dfe5e1', shadow = null, layout 
     createWallAO(scene, { width: S.innerHalfWidth * 2, position: [-S.innerHalfLength + 0.005, 0.275, 0], rotationY: Math.PI / 2, parent: root })
   ];
   parts.aoFront = wallAO[0];
-  if (!LITE) createDust(scene, { center: V3(0, 1.2, 0), size: V3(10, 2, 2), count: 140 });
 
   // ceiling panel lights
   [-4, -1.3, 1.4, 4.1].forEach((x, i) => {
@@ -2540,6 +2506,18 @@ function createContainer(scene, { paintColor = '#dfe5e1', shadow = null, layout 
   mergeStaticMeshes(root, excluded);
   anchors.table = null;
   if (shadow) addShadowCasters(shadow, root.getChildMeshes());
+  if (!LITE) {                                                       // desktop: faint light cones under each LED bar (vertex-alpha fade, additive, no per-frame cost)
+    const beamMat = new B.StandardMaterial('beamMat', scene); beamMat.disableLighting = true; beamMat.emissiveColor = C3('#ff9fd8'); beamMat.backFaceCulling = false; beamMat.alphaMode = B.Engine.ALPHA_ADD; beamMat.disableDepthWrite = true;
+    S.rowZs.forEach(rz => channelXs.forEach(cx => {
+      const len = S.channelLength - 0.2, h = S.ledY - (S.channelTopY - S.channelHeight) - 0.05;
+      const beam = B.MeshBuilder.CreateCylinder('ledBeam', { diameterTop: 0.1, diameterBottom: 0.5, height: h, tessellation: 4 }, scene);
+      beam.parent = root; beam.position.set(cx, S.ledY - h / 2, rz); beam.scaling.x = len / 0.42; beam.scaling.z = 1.1;
+      const pos = beam.getVerticesData(B.VertexBuffer.PositionKind), col = [];
+      for (let i = 0; i < pos.length; i += 3) col.push(1, 1, 1, pos[i + 1] > 0 ? 0.10 : 0.0);
+      beam.setVerticesData(B.VertexBuffer.ColorKind, col); beam.hasVertexAlpha = true; beam.useVertexColors = true;
+      beam.material = beamMat; beam.isPickable = false; beam.alwaysSelectAsActiveMesh = true; beam.renderingGroupId = 0;
+    }));
+  }
 
   const cutaway = { side: true, roof: false };
   const applyCutaway = () => {
@@ -2559,6 +2537,7 @@ function createContainer(scene, { paintColor = '#dfe5e1', shadow = null, layout 
   return {
     root, parts, anchors, materials, lights, tank, update,
     setCutaway(opts) { Object.assign(cutaway, opts); applyCutaway(); },
+    getCutaway() { return Object.assign({}, cutaway); },
     setDoorAngle: doors.setAngle,
     setTankLevel: tank.setLevel,
     setChannelWater(f) { channelObjects.forEach(c => { c.water.scaling.y = lerp(0.3, 2.4, f); }); }
@@ -2799,7 +2778,7 @@ function createSequencer(robot) {
     state = { step: now, t: 0 };
     if (now.type === 'ik') { const r = robot.moveTo(typeof now.target === 'function' ? now.target() : now.target, { approach: now.approach ?? ROBOT_SPEC.defaultApproach, carriageOffset: now.carriageOffset ?? 0 }); state.result = r; }
     else if (now.type === 'grip') robot.setGoal({ grip: now.value });
-    else if (now.type === 'home') robot.setGoal(ROBOT_SPEC.home);
+    else if (now.type === 'home') robot.setGoal(robot.spec.home);
     else if (now.type === 'attach') robot.attach(now.node());
     else if (now.type === 'detach') { const n = robot.detach(now.parent ?? null); state.node = n; }
     else if (now.type === 'call') now.fn();
@@ -2844,6 +2823,256 @@ const ROBOT_VARIANTS = {
   tall: { ...ROBOT_SPEC, tool: 'cutter', tray: true, columnHeight: 2.12, hMin: 0.6, hMax: 2.0, gripClosed: 0.004, gripOpen: 0.035, home: { ...ROBOT_SPEC.home, h: 1.0 }, speeds: { ...ROBOT_SPEC.speeds, h: 0.4 } }
 };
 
+/* ======================================================================
+   ALTERNATIVE ROBOT MODELS (same interface as createRobot, so the sequencer, tasks, camera and panels work unchanged)
+     gantry : overhead Cartesian robot - ceiling rail (x), vertical mast (h), horizontal slide across both rows (z), vertical tool    -> lettuce
+     amr    : autonomous mobile manipulator - wheeled base on the aisle floor, lift column, SCARA arm (two vertical-axis joints)       -> cherry tomato
+     delta  : ceiling-hung delta robot (parallel kinematics, three arms with parallelogram forearms) on a trolley and a telescopic column -> strawberry
+   createAltRobot(kind, scene, { rail, parent, shadow, spec }) -> { root, body, q, goal, spec, anchors, jointDefs, crossSection, setJoints, setGoal, moveTo, solveIK,
+                                                                  update, isIdle, attach, detach, tcpWorld, trayWorld, forwardKinematics, getHeld }
+   Sections: 1 specs and variants · 2 shared parts (tool, rails, rods) · 3 gantry · 4 mobile manipulator · 5 delta · 6 factory (shared controller)
+   ====================================================================== */
+
+/* ---------- 1. specs and variants (registered next to the arm variants) ---------- */
+const ALT_COMMON = { tray: true, Lt: 0.25, xMargin: 0.3, defaultApproach: deg(-90), gripClosed: 0.011, gripOpen: 0.04, toolDrop: 0.27 };
+ROBOT_VARIANTS.gantry = { ...ALT_COMMON, kind: 'gantry', tool: 'gripper', hMin: 0.75, hMax: 1.9, trayDX: 0, trayLocal: [0, 0.9, -0.25],
+  limits: { z: [-0.95, 0.95], h: [0.75, 1.9], roll: [-Math.PI, Math.PI], grip: [0, 0.045] },
+  speeds: { x: 1.0, h: 0.5, z: 0.8, roll: deg(200), grip: 0.06 }, home: { x: 0, h: 1.5, z: 0, roll: 0, grip: 0.04 } };
+ROBOT_VARIANTS.amr = { ...ALT_COMMON, kind: 'amr', tool: 'cutter', gripClosed: 0.004, gripOpen: 0.035, hMin: 0.55, hMax: 1.95, trayDX: 0.3, trayLocal: [0.3, 0.42, 0], L1: 0.38, L2: 0.38, toolDrop: 0.2,
+  limits: { h: [0.55, 1.95], yaw: [deg(-180), deg(180)], elbow: [deg(-150), deg(150)], roll: [-Math.PI, Math.PI], grip: [0, 0.045] },
+  speeds: { x: 0.7, h: 0.4, yaw: deg(130), elbow: deg(170), roll: deg(200), grip: 0.06 }, home: { x: 0, h: 1.0, yaw: deg(90), elbow: deg(140), roll: 0, grip: 0.04 } };
+ROBOT_VARIANTS.delta = { ...ALT_COMMON, kind: 'delta', tool: 'soft', gripClosed: 0.012, gripOpen: 0.03, hMin: 1.55, hMax: 2.2, trayDX: 0.3, trayLocal: [0.3, 0.95, 0], toolDrop: 0.22,
+  Rb: 0.17, Re: 0.06, rf: 0.34, re: 0.72, d0: 0.55,
+  limits: { h: [1.55, 2.2], lx: [-0.35, 0.35], lz: [-0.7, 0.7], dy: [-0.15, 0.2], roll: [-Math.PI, Math.PI], grip: [0, 0.045] },
+  speeds: { x: 1.2, h: 0.6, lx: 1.6, lz: 1.6, dy: 1.2, roll: deg(360), grip: 0.06 }, home: { x: 0, h: 1.9, lx: 0, lz: 0, dy: 0, roll: 0, grip: 0.03 } };
+
+/* ---------- 2. shared parts ---------- */
+function altTool(scene, mats, parent, spec) {                       // vertical tool: tool axis (+x of "roll") points straight down
+  const mount = new B.TransformNode('toolMount', scene); mount.parent = parent; mount.rotation.z = -Math.PI / 2;
+  const roll = new B.TransformNode('roll', scene); roll.parent = mount;
+  createCylinderMesh(scene, 'flange', { diameter: 0.06, height: 0.02, tessellation: 24 }, [0.005, 0, 0], mats.alu, roll, [0, 0, Math.PI / 2]);
+  createBoxMesh(scene, 'gripperBody', [0.05, 0.07, 0.115], [0.04, 0, 0], mats.dark, roll);
+  createBoxMesh(scene, 'gripperCover', [0.034, 0.073, 0.095], [0.04, 0, 0], mats.white, roll);
+  createBoxMesh(scene, 'fingerRail', [0.03, 0.014, 0.115], [0.075, 0, 0], mats.alu, roll);
+  const tool = spec.tool || 'gripper';
+  const fingers = [1, -1].map(side => {
+    const f = new B.TransformNode('finger', scene); f.parent = roll; f.position.x = 0.07; f.metadata = { side };
+    if (tool === 'soft') { createBoxMesh(scene, 'fingerBar', [0.1, 0.016, 0.01], [0.05, 0, 0], mats.alu, f); createCylinderMesh(scene, 'softPad', { diameter: 0.024, height: 0.07, tessellation: 14 }, [0.09, 0, -side * 0.0075], mats.soft, f, [0, 0, Math.PI / 2]); }
+    else if (tool === 'cutter') { createBoxMesh(scene, 'bladeHolder', [0.05, 0.02, 0.01], [0.03, 0, 0], mats.alu, f); createBoxMesh(scene, 'blade', [0.09, 0.004, 0.03], [0.09, 0, -side * 0.003], mats.alu, f); createBoxMesh(scene, 'bladeEdge', [0.09, 0.0045, 0.006], [0.09, 0, -side * 0.015], mats.dark, f); }
+    else { createBoxMesh(scene, 'fingerBar', [0.12, 0.024, 0.012], [0.06, 0, 0], mats.alu, f); createBoxMesh(scene, 'fingerPad', [0.05, 0.026, 0.006], [0.095, 0, -side * 0.0085], mats.pad, f); }
+    return f;
+  });
+  const camera = new B.TransformNode('wristCamera', scene); camera.parent = roll; camera.position.set(0.06, 0.052, 0); camera.rotation.y = Math.PI / 2;
+  createBoxMesh(scene, 'camBody', [0.05, 0.026, 0.026], [0, 0, 0], mats.dark, camera);
+  createCylinderMesh(scene, 'camLens', { diameter: 0.018, height: 0.012, tessellation: 16 }, [0, 0, 0.016], mats.lens, camera, [Math.PI / 2, 0, 0]);
+  const tcp = new B.TransformNode('tcp', scene); tcp.parent = roll; tcp.position.x = spec.Lt - 0.06;
+  return { mount, roll, fingers, camera, tcp };
+}
+function altTray(scene, mats, parent, at) {                         // crate, same size as the arm robot's
+  const tray = new B.TransformNode('tray', scene); tray.parent = parent; tray.position.set(at[0], at[1], at[2]);
+  createBoxMesh(scene, 'trayBase', [0.2, 0.01, 0.26], [0, 0.005, 0], mats.alu, tray);
+  [[0, 0.04, 0.125, 0.2, 0.07, 0.01], [0, 0.04, -0.125, 0.2, 0.07, 0.01], [0.095, 0.04, 0, 0.01, 0.07, 0.26], [-0.095, 0.04, 0, 0.01, 0.07, 0.26]].forEach(([x, y, z, w, h, d]) => createBoxMesh(scene, 'trayWall', [w, h, d], [x, y, z], mats.alu, tray));
+  return tray;
+}
+function altCeilingRail(scene, mats, S) {                           // single I-beam along the aisle ceiling
+  const len = S.railToX - S.railFromX, cx = (S.railToX + S.railFromX) / 2, n = new B.TransformNode('ceilingRail', scene);
+  createBoxMesh(scene, 'beam', [len, 0.05, 0.12], [cx, S.ceilingY - 0.1, S.railZ], mats.alu, n);
+  createBoxMesh(scene, 'beamWeb', [len, 0.1, 0.02], [cx, S.ceilingY - 0.15, S.railZ], mats.alu, n);
+  createBoxMesh(scene, 'beamFlange', [len, 0.02, 0.2], [cx, S.ceilingY - 0.05, S.railZ], mats.dark, n);
+  [S.railFromX, S.railToX].forEach(x => createBoxMesh(scene, 'endStop', [0.06, 0.12, 0.2], [x + (x < 0 ? -0.04 : 0.04), S.ceilingY - 0.12, S.railZ], mats.yellow || mats.orange, n));
+  return n;
+}
+function placeRod(mesh, a, b) {                                     // unit cylinder (height 1, along Y) stretched between two points
+  const d = b.subtract(a), L = d.length(); mesh.position.copyFrom(a.add(b).scale(0.5)); mesh.scaling.set(1, Math.max(L, 1e-4), 1);
+  if (!mesh.rotationQuaternion) mesh.rotationQuaternion = new B.Quaternion();
+  B.Quaternion.FromUnitVectorsToRef(B.Vector3.Up(), d.scale(1 / Math.max(L, 1e-6)), mesh.rotationQuaternion);
+}
+const altRod = (scene, mats, parent, dia) => { const m = B.MeshBuilder.CreateCylinder('rod', { diameter: dia, height: 1, tessellation: 10 }, scene); m.material = mats; m.parent = parent; return m; };
+
+/* ---------- 3. gantry: ceiling rail (x) + mast (h) + slide across the aisle (z) + vertical tool ---------- */
+function buildGantry(scene, mats, root, spec, S) {
+  const trolley = new B.TransformNode('trolley', scene); trolley.parent = root;
+  createBoxMesh(scene, 'trolleyBody', [0.46, 0.1, 0.26], [0, S.ceilingY - 0.26, S.railZ], mats.white, trolley);
+  createBoxMesh(scene, 'trolleyStripe', [0.462, 0.02, 0.262], [0, S.ceilingY - 0.22, S.railZ], mats.orange, trolley);
+  [1, -1].forEach(sx => createBoxMesh(scene, 'trolleyWheel', [0.07, 0.06, 0.3], [sx * 0.16, S.ceilingY - 0.19, S.railZ], mats.dark, trolley));
+  const sleeve = createBoxMesh(scene, 'mastSleeve', [0.12, 0.7, 0.12], [0, S.ceilingY - 0.66, S.railZ], mats.white, trolley);
+  const inner = createBoxMesh(scene, 'mastInner', [0.09, 1, 0.09], [0, 1, S.railZ], mats.alu, trolley);
+  const head = createBoxMesh(scene, 'slideHead', [0.16, 0.16, 0.16], [0, 1, S.railZ], mats.orange, trolley);
+  const beam = createBoxMesh(scene, 'slideBeam', [0.07, 0.07, 1], [0, 1, S.railZ], mats.white, trolley);
+  const beamStripe = createBoxMesh(scene, 'slideStripe', [0.072, 0.012, 1], [0, 1.03, S.railZ], mats.orange, trolley);
+  const sled = createBoxMesh(scene, 'toolSled', [0.12, 0.1, 0.14], [0, 1, 0], mats.dark, trolley);
+  const toolNode = new B.TransformNode('toolNode', scene); toolNode.parent = trolley;
+  const tool = altTool(scene, mats, toolNode, spec);
+  const tray = altTray(scene, mats, trolley, [spec.trayLocal[0], spec.trayLocal[1], spec.trayLocal[2] + S.railZ]);
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { const r = createBoxMesh(scene, 'hanger', [0.008, 1, 0.008], [a * 0.09, 0, 0], mats.alu, trolley); r.metadata = { hang: [a * 0.09, b * 0.12 + spec.trayLocal[2] + S.railZ] }; });
+  const hangers = trolley.getChildMeshes().filter(m => m.name === 'hanger');
+  return { trolley, tool, tray, camera: tool.camera, tcp: tool.tcp, fingers: tool.fingers, roll: tool.roll,
+    apply(q) {
+      const slideY = q.h, top = S.ceilingY - 0.3;
+      inner.scaling.y = top - slideY; inner.position.y = (top + slideY) / 2; head.position.y = slideY;
+      const z0 = Math.min(-0.25, q.z - 0.1) + S.railZ, z1 = Math.max(0.25, q.z + 0.1) + S.railZ;
+      beam.scaling.z = z1 - z0; beam.position.z = (z0 + z1) / 2; beam.position.y = slideY; beamStripe.scaling.z = z1 - z0; beamStripe.position.z = (z0 + z1) / 2; beamStripe.position.y = slideY + 0.037;
+      sled.position.set(0, slideY, q.z + S.railZ); toolNode.position.set(0, slideY - 0.05, q.z + S.railZ); tool.mount.position.y = 0;
+      hangers.forEach(h => { h.scaling.y = S.ceilingY - 0.22 - (spec.trayLocal[1] + 0.07); h.position.set(h.metadata.hang[0], (S.ceilingY - 0.22 + spec.trayLocal[1] + 0.07) / 2, h.metadata.hang[1]); });
+    },
+    tcp3(q, railZ) { return V3(q.x, q.h - 0.05 - (spec.Lt - 0.06), railZ + q.z); },
+    ik(t, o, rail) { const x = clamp(t.x - o.carriageOffset, rail.fromX + spec.xMargin, rail.toX - spec.xMargin), h = t.y + (spec.Lt - 0.06) + 0.05, z = t.z - rail.z; const probs = []; if (Math.abs(x - (t.x - o.carriageOffset)) > 1e-6) probs.push('x outside rail'); return { q: { x, h, z }, problems: probs }; },
+    jointDefs: [['x', 'Bridge x', S.railFromX + spec.xMargin, S.railToX - spec.xMargin, v => v.toFixed(2) + ' m'], ['h', 'Mast', spec.limits.h[0], spec.limits.h[1], v => v.toFixed(2) + ' m'], ['z', 'Slide', ...spec.limits.z, v => v.toFixed(2) + ' m'],
+      ['roll', 'Roll', ...spec.limits.roll, v => deg(v).toFixed(0) + '°', true], ['grip', 'Gripper', ...spec.limits.grip, v => (v * 2000).toFixed(0) + ' mm']],
+    cross(q, railZ) { const z = railZ + q.z; return [[[railZ, S.ceilingY], [railZ, q.h], [z, q.h], [z, q.h - 0.3]]]; }
+  };
+}
+
+/* ---------- 4. mobile manipulator: wheeled base + lift column + SCARA arm ---------- */
+function buildAMR(scene, mats, root, spec, S) {
+  const base = new B.TransformNode('amrBase', scene); base.parent = root;
+  createCylinderMesh(scene, 'amrChassis', { diameter: 0.46, height: 0.2, tessellation: 40 }, [0, 0.2, 0], mats.white, base);
+  createCylinderMesh(scene, 'amrBand', { diameter: 0.465, height: 0.03, tessellation: 40 }, [0, 0.24, 0], mats.orange, base);
+  createCylinderMesh(scene, 'amrDeck', { diameter: 0.44, height: 0.03, tessellation: 40 }, [0, 0.315, 0], mats.dark, base);
+  createCylinderMesh(scene, 'amrBumper', { diameter: 0.49, height: 0.05, tessellation: 40 }, [0, 0.13, 0], mats.rubber, base);
+  [1, -1].forEach(s => { createCylinderMesh(scene, 'amrWheel', { diameter: 0.14, height: 0.05, tessellation: 24 }, [0, 0.07, s * 0.2], mats.rubber, base, [Math.PI / 2, 0, 0]); createCylinderMesh(scene, 'amrHub', { diameter: 0.06, height: 0.055, tessellation: 16 }, [0, 0.07, s * 0.2], mats.alu, base, [Math.PI / 2, 0, 0]); });
+  [[0.18, 0.18], [0.18, -0.18], [-0.18, 0.18], [-0.18, -0.18]].forEach(([x, z]) => createCylinderMesh(scene, 'amrCaster', { diameter: 0.035, height: 0.04, tessellation: 12 }, [x, 0.02, z], mats.alu, base));
+  const lidar = createCylinderMesh(scene, 'amrLidar', { diameter: 0.07, height: 0.05, tessellation: 20 }, [0.2, 0.12, 0], mats.lens, base);
+  createBoxMesh(scene, 'amrLed', [0.01, 0.012, 0.18], [0.231, 0.24, 0], mats.led, base);
+  const colH = 1.95, colX = -0.14;
+  createBoxMesh(scene, 'mast', [0.1, colH, 0.12], [colX, 0.33 + colH / 2, 0], mats.white, base);
+  [1, -1].forEach(s => createBoxMesh(scene, 'mastRail', [0.018, colH - 0.1, 0.025], [colX + 0.055, 0.33 + colH / 2, s * 0.035], mats.alu, base));
+  createBoxMesh(scene, 'mastCap', [0.11, 0.03, 0.13], [colX, 0.33 + colH + 0.015, 0], mats.dark, base);
+  const lift = new B.TransformNode('amrLift', scene); lift.parent = base;
+  createBoxMesh(scene, 'liftBlock', [0.12, 0.14, 0.15], [colX + 0.08, 0, 0], mats.orange, lift);
+  const j1 = new B.TransformNode('scaraJ1', scene); j1.parent = lift; j1.position.set(colX + 0.14, 0.04, 0);
+  createCylinderMesh(scene, 'j1Hub', { diameter: 0.12, height: 0.06, tessellation: 28 }, [0, 0, 0], mats.white, j1);
+  createCylinderMesh(scene, 'j1Ring', { diameter: 0.125, height: 0.01, tessellation: 28 }, [0, 0.03, 0], mats.orange, j1);
+  createBoxMesh(scene, 'link1', [spec.L1, 0.06, 0.08], [spec.L1 / 2, 0.04, 0], mats.white, j1); createBoxMesh(scene, 'link1Stripe', [spec.L1 * 0.6, 0.012, 0.082], [spec.L1 / 2, 0.072, 0], mats.orange, j1);
+  const j2 = new B.TransformNode('scaraJ2', scene); j2.parent = j1; j2.position.set(spec.L1, 0.0, 0);
+  createCylinderMesh(scene, 'j2Hub', { diameter: 0.1, height: 0.1, tessellation: 28 }, [0, 0.03, 0], mats.white, j2);
+  createCylinderMesh(scene, 'j2Ring', { diameter: 0.105, height: 0.01, tessellation: 28 }, [0, 0.085, 0], mats.orange, j2);
+  createBoxMesh(scene, 'link2', [spec.L2, 0.055, 0.07], [spec.L2 / 2, 0.02, 0], mats.white, j2);
+  const wristHub = new B.TransformNode('amrWrist', scene); wristHub.parent = j2; wristHub.position.set(spec.L2, 0.0, 0);
+  createCylinderMesh(scene, 'quill', { diameter: 0.05, height: 0.09, tessellation: 20 }, [0, -0.02, 0], mats.alu, wristHub);
+  const tool = altTool(scene, mats, wristHub, spec); tool.mount.position.y = -0.065;
+  const tray = altTray(scene, mats, base, spec.trayLocal);
+  const sx = colX + 0.14;
+  return { base, tool, tray, camera: tool.camera, tcp: tool.tcp, fingers: tool.fingers, roll: tool.roll,
+    apply(q) { lift.position.y = q.h; j1.rotation.y = -q.yaw; j2.rotation.y = -q.elbow; },
+    tcp3(q, railZ) { const a = q.yaw, b = q.yaw + q.elbow, r = [spec.L1 * Math.cos(a) + spec.L2 * Math.cos(b), spec.L1 * Math.sin(a) + spec.L2 * Math.sin(b)]; return V3(q.x + sx + r[0], q.h + 0.04 - 0.065 - (spec.Lt - 0.06), railZ + r[1]); },
+    ik(t, o, rail) {
+      const x = clamp(t.x - o.carriageOffset, rail.fromX + spec.xMargin, rail.toX - spec.xMargin), probs = []; if (Math.abs(x - (t.x - o.carriageOffset)) > 1e-6) probs.push('x outside rail');
+      const dx = t.x - x - sx, dz = t.z - rail.z, r = Math.hypot(dx, dz), L1 = spec.L1, L2 = spec.L2, rc = clamp(r, Math.abs(L1 - L2) + 1e-3, L1 + L2 - 1e-3); if (rc !== r) probs.push(r > rc ? 'too far' : 'too close');
+      const c2 = clamp((rc * rc - L1 * L1 - L2 * L2) / (2 * L1 * L2), -1, 1), elbow = (dz >= 0 ? -1 : 1) * Math.acos(c2);
+      const yaw = Math.atan2(dz, dx) - Math.atan2(L2 * Math.sin(elbow), L1 + L2 * Math.cos(elbow));
+      return { q: { x, h: t.y + 0.065 - 0.04 + (spec.Lt - 0.06), yaw: normalizeAngle(yaw), elbow }, problems: probs };
+    },
+    jointDefs: [['x', 'Drive x', S.railFromX + spec.xMargin, S.railToX - spec.xMargin, v => v.toFixed(2) + ' m'], ['h', 'Lift', spec.hMin, spec.hMax, v => v.toFixed(2) + ' m'],
+      ['yaw', 'Joint 1', ...spec.limits.yaw, v => deg(v).toFixed(0) + '°', true], ['elbow', 'Joint 2', ...spec.limits.elbow, v => deg(v).toFixed(0) + '°', true],
+      ['roll', 'Roll', ...spec.limits.roll, v => deg(v).toFixed(0) + '°', true], ['grip', 'Gripper', ...spec.limits.grip, v => (v * 2000).toFixed(0) + ' mm']],
+    cross(q, railZ) { const p = this.tcp3(q, railZ), a = q.yaw, ez = railZ + spec.L1 * Math.sin(a); return [[[railZ - 0.23, 0], [railZ - 0.23, 0.33], [railZ + 0.23, 0.33], [railZ + 0.23, 0]], [[railZ, 0.33], [railZ, q.h + 0.04], [ez, q.h + 0.04], [p.z, q.h + 0.04], [p.z, p.y]]]; }
+  };
+}
+
+/* ---------- 5. delta robot on a ceiling trolley with a telescopic column ---------- */
+function deltaAngles(P, spec) {                                      // P: effector centre relative to the base centre (y negative below). Returns the three arm angles (rad, down positive) or null.
+  const out = [];
+  for (let i = 0; i < 3; i++) {
+    const phi = deg(90 + 120 * i), ux = Math.cos(phi), uz = Math.sin(phi), Qr = P.x * ux + P.z * uz + spec.Re, lat = -P.x * uz + P.z * ux, D = -P.y;
+    const re2 = spec.re * spec.re - lat * lat; if (re2 <= 0) return null;
+    const a = 2 * spec.rf * (spec.Rb - Qr), b = -2 * spec.rf * D, c = re2 - (spec.Rb - Qr) ** 2 - spec.rf * spec.rf - D * D, R = Math.hypot(a, b); if (Math.abs(c) > R) return null;
+    const t0 = Math.atan2(b, a), da = Math.acos(c / R), s1 = t0 + da, s2 = t0 - da;
+    out.push(Math.cos(s1) >= Math.cos(s2) ? s1 : s2);
+  }
+  return out;
+}
+function buildDelta(scene, mats, root, spec, S) {
+  const trolley = new B.TransformNode('trolley', scene); trolley.parent = root;
+  createBoxMesh(scene, 'trolleyBody', [0.4, 0.1, 0.24], [0, S.ceilingY - 0.26, S.railZ], mats.white, trolley);
+  createBoxMesh(scene, 'trolleyStripe', [0.402, 0.02, 0.242], [0, S.ceilingY - 0.22, S.railZ], mats.orange, trolley);
+  [1, -1].forEach(sx => createBoxMesh(scene, 'trolleyWheel', [0.07, 0.06, 0.28], [sx * 0.14, S.ceilingY - 0.19, S.railZ], mats.dark, trolley));
+  const outer = createBoxMesh(scene, 'columnOuter', [0.12, 0.35, 0.12], [0, S.ceilingY - 0.5, S.railZ], mats.white, trolley);
+  const inner = createBoxMesh(scene, 'columnInner', [0.09, 1, 0.09], [0, 1, S.railZ], mats.alu, trolley);
+  const baseNode = new B.TransformNode('deltaBase', scene); baseNode.parent = trolley;
+  createCylinderMesh(scene, 'basePlate', { diameter: 2 * spec.Rb + 0.12, height: 0.04, tessellation: 6 }, [0, 0, 0], mats.white, baseNode);
+  createCylinderMesh(scene, 'basePlateStripe', { diameter: 2 * spec.Rb + 0.125, height: 0.01, tessellation: 6 }, [0, -0.015, 0], mats.orange, baseNode);
+  const eff = new B.TransformNode('effector', scene); eff.parent = baseNode;
+  createCylinderMesh(scene, 'effPlate', { diameter: 2 * spec.Re + 0.06, height: 0.025, tessellation: 6 }, [0, 0, 0], mats.alu, eff);
+  const toolNode = new B.TransformNode('toolNode', scene); toolNode.parent = eff; toolNode.position.y = -0.015;
+  const tool = altTool(scene, mats, toolNode, spec);
+  const motors = [], uppers = [], forearms = [];
+  for (let i = 0; i < 3; i++) {
+    const phi = deg(90 + 120 * i), m = createCylinderMesh(scene, 'motor', { diameter: 0.085, height: 0.1, tessellation: 20 }, [Math.cos(phi) * spec.Rb, 0.0, Math.sin(phi) * spec.Rb], mats.dark, baseNode);
+    motors.push(m); uppers.push(altRod(scene, mats.white, baseNode, 0.032)); forearms.push([altRod(scene, mats.alu, baseNode, 0.012), altRod(scene, mats.alu, baseNode, 0.012)]);
+  }
+  const joints = [];
+  for (let k = 0; k < 9; k++) joints.push(B.MeshBuilder.CreateSphere('ball', { diameter: 0.03, segments: 8 }, scene));
+  joints.forEach(j => { j.material = mats.dark; j.parent = baseNode; });
+  const tray = altTray(scene, mats, trolley, [spec.trayLocal[0], spec.trayLocal[1], spec.trayLocal[2] + S.railZ]);
+  const hangerPos = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => [spec.trayLocal[0] + a * 0.09, spec.trayLocal[2] + S.railZ + b * 0.12]);
+  const hangers = hangerPos.map(p => { const r = createBoxMesh(scene, 'hanger', [0.008, 1, 0.008], [p[0], 0, p[1]], mats.alu, trolley); return r; });
+  const depthOf = q => spec.d0 + q.dy;
+  return { trolley, tool, tray, camera: tool.camera, tcp: tool.tcp, fingers: tool.fingers, roll: tool.roll,
+    apply(q, railZ) {
+      const top = S.ceilingY - 0.32;
+      baseNode.position.set(0, q.h, railZ); inner.scaling.y = top - q.h; inner.position.y = (top + q.h) / 2;
+      const P = V3(q.lx, -depthOf(q), q.lz); eff.position.copyFrom(P);
+      const ang = deltaAngles(P, spec); if (!ang) return;
+      for (let i = 0; i < 3; i++) {
+        const phi = deg(90 + 120 * i), ux = Math.cos(phi), uz = Math.sin(phi), vx = -uz, vz = ux, th = ang[i];
+        const piv = V3(ux * spec.Rb, 0, uz * spec.Rb), E = V3(ux * (spec.Rb + spec.rf * Math.cos(th)), -spec.rf * Math.sin(th), uz * (spec.Rb + spec.rf * Math.cos(th)));
+        const Q = P.add(V3(ux * spec.Re, 0, uz * spec.Re));
+        placeRod(uppers[i], piv, E);
+        [1, -1].forEach((s, k) => { const o = V3(vx * 0.035 * s, 0, vz * 0.035 * s); placeRod(forearms[i][k], E.add(o), Q.add(o)); joints[i * 3 + 1 + k].position.copyFrom(Q.add(o)); });
+        joints[i * 3].position.copyFrom(E);
+      }
+      hangers.forEach((h, n) => { h.scaling.y = S.ceilingY - 0.22 - (spec.trayLocal[1] + 0.07); h.position.set(hangerPos[n][0], (S.ceilingY - 0.22 + spec.trayLocal[1] + 0.07) / 2, hangerPos[n][1]); });
+    },
+    tcp3(q, railZ) { return V3(q.x + q.lx, q.h - depthOf(q) - 0.015 - (spec.Lt - 0.06), railZ + q.lz); },
+    ik(t, o, rail) {
+      const x = clamp(t.x - o.carriageOffset, rail.fromX + spec.xMargin, rail.toX - spec.xMargin), probs = []; if (Math.abs(x - (t.x - o.carriageOffset)) > 1e-6) probs.push('x outside rail');
+      const tool = 0.015 + (spec.Lt - 0.06), py = t.y + tool, h = py + spec.d0;                    // column height that puts the effector at its nominal depth
+      return { q: { x, h, lx: t.x - x, lz: t.z - rail.z, dy: 0 }, problems: probs };
+    },
+    jointDefs: [['x', 'Trolley x', S.railFromX + spec.xMargin, S.railToX - spec.xMargin, v => v.toFixed(2) + ' m'], ['h', 'Column', spec.hMin, spec.hMax, v => v.toFixed(2) + ' m'],
+      ['lx', 'Delta x', ...spec.limits.lx, v => v.toFixed(2) + ' m'], ['lz', 'Delta z', ...spec.limits.lz, v => v.toFixed(2) + ' m'], ['dy', 'Delta depth', ...spec.limits.dy, v => v.toFixed(2) + ' m'],
+      ['roll', 'Roll', ...spec.limits.roll, v => deg(v).toFixed(0) + '°', true], ['grip', 'Gripper', ...spec.limits.grip, v => (v * 2000).toFixed(0) + ' mm']],
+    cross(q, railZ) {
+      const P = V3(q.lx, -depthOf(q), q.lz), ang = deltaAngles(P, spec), out = [[[railZ, S.ceilingY], [railZ, q.h]]];
+      if (ang) for (let i = 0; i < 3; i++) { const phi = deg(90 + 120 * i), uz = Math.sin(phi), ux = Math.cos(phi); const piv = railZ + uz * spec.Rb, ez = railZ + uz * (spec.Rb + spec.rf * Math.cos(ang[i])), ey = q.h - spec.rf * Math.sin(ang[i]); out.push([[piv, q.h], [ez, ey], [railZ + q.lz + uz * spec.Re, q.h + P.y]]); }
+      out.push([[railZ + q.lz, q.h + P.y], [railZ + q.lz, q.h + P.y - 0.28]]); return out;
+    }
+  };
+}
+
+/* ---------- 6. factory: shared controller (same interface as createRobot) ---------- */
+function createAltRobot(kind, scene, { rail, parent = null, shadow = null, spec } = {}) {
+  const mats = createRobotMaterials(scene), S = CONTAINER_SPEC, root = new B.TransformNode('robot', scene); if (parent) root.parent = parent;
+  const builders = { gantry: buildGantry, amr: buildAMR, delta: buildDelta };
+  const part = builders[kind](scene, mats, root, spec, S);
+  const ceilingRail = kind === 'amr' ? null : altCeilingRail(scene, mats, S); if (ceilingRail && parent) ceilingRail.parent = parent;
+  const body = { tray: part.tray, tcp: part.tcp, camera: part.camera, fingers: part.fingers, roll: part.roll };
+  const q = { ...spec.home }, goal = { ...spec.home }, joints = Object.keys(spec.home); let held = null;
+  const apply = () => {
+    root.position.set(q.x, 0, kind === 'amr' ? rail.z : 0);
+    if (kind === 'amr') { part.apply(q); } else part.apply(q, rail.z);
+    body.roll.rotation.x = q.roll; body.fingers.forEach(f => { f.position.z = f.metadata.side * (q.grip + 0.006); });
+  };
+  const setJoints = v => { Object.assign(q, v); Object.assign(goal, v); apply(); };
+  const setGoal = v => { Object.assign(goal, clampToLimits({ ...goal, ...v }, spec).q); };
+  const solveIK = (t, o = {}) => { const r = part.ik(t, { carriageOffset: 0, ...o }, rail), full = { roll: goal.roll, grip: goal.grip, ...r.q }, c = clampToLimits(full, spec); c.violations.forEach(v => r.problems.push(v + ' limit'));
+    const tcp = part.tcp3(c.q, rail.z); return { q: c.q, reachable: r.problems.length === 0, problems: r.problems, error: B.Vector3.Distance(tcp, t) }; };
+  const moveTo = (t, o = {}) => { const r = solveIK(t, o); setGoal(r.q); return r; };
+  const isIdle = () => joints.every(k => Math.abs(q[k] - goal[k]) < 1e-4);
+  const update = dt => { joints.forEach(k => { const d = goal[k] - q[k], step = spec.speeds[k] * dt; q[k] = Math.abs(d) <= step ? goal[k] : q[k] + Math.sign(d) * step; }); apply(); };
+  const attach = n => { n.setParent(body.tcp); held = n; };
+  const detach = (np = null) => { if (!held) return null; const n = held; n.setParent(np); held = null; return n; };
+  const tcpWorld = () => { body.tcp.computeWorldMatrix(true); return body.tcp.getAbsolutePosition().clone(); };
+  Object.assign(q, { yaw: q.yaw ?? 0, shoulder: 0, elbow: q.elbow ?? 0, wrist: 0 }); Object.assign(goal, { yaw: goal.yaw ?? 0, shoulder: 0, elbow: goal.elbow ?? 0, wrist: 0 });   // arm-only joints read as zero by shared code
+  apply(); if (shadow) addShadowCasters(shadow, root.getChildMeshes());
+  root.getChildMeshes().forEach(m => { m.receiveShadows = true; });
+  return { root, body, q, goal, spec, kind, anchors: { tcp: body.tcp, camera: body.camera, tray: body.tray }, jointDefs: part.jointDefs, crossSection: () => part.cross(q, rail.z),
+    trayWorld: () => { body.tray.computeWorldMatrix(true); return body.tray.getAbsolutePosition().clone(); },
+    trayDX: spec.trayDX, setJoints, setGoal, moveTo, solveIK, update, isIdle, attach, detach, tcpWorld,
+    forwardKinematics: (v = q) => ({ tcp: part.tcp3(v, rail.z) }), getHeld: () => held };
+}
+
 /* ======================= FARM SCENE: container + crop plants + task-specific robot + physical task steps =======================
    createFarmScene(cropId, host) builds the 3D side of one crop and returns the `farm` object used by farm_ops.js (task logic)
    and farm_ui.js (dashboard). It has no task decisions of its own: ops asks it for jobs (what could be harvested), for the
@@ -2866,28 +3095,30 @@ CROP_ORDER.forEach(id => {
   FARMS[id] = { ...FARM_TYPES[t], kind: t, title: s.name, startAges: farmAges(id) };
 });
 Object.assign(FARMS.mint, { startAges: [66, 72, 63, 58, 70, 61, 50, 68] });
-Object.assign(FARMS.strawberry, { layout: 'gutter', robot: 'soft', workflow: 'strawberry', simSpeed: 0.8, focus: { radius: 0.9, lift: 0.07 },
+Object.assign(FARMS.strawberry, { layout: 'gutter', robot: 'delta', workflow: 'strawberry', simSpeed: 0.8, focus: { radius: 0.9, lift: 0.07 },
   startAges: [62, 66, 70, 52, 58, 64, 46, 60], overview: [Math.PI / 2, 1.15, 12, [0, 1.1, 0]] });
-Object.assign(FARMS.cherrytomato, { workflow: 'truss', startAges: [58, 62, 66, 70, 60, 64, 68, 72] });
+CROP_ORDER.forEach(id => { if (FARMS[id].kind === 'pull') FARMS[id].robot = 'gantry'; });   // robot model per crop: overhead gantry for the leafy greens, mobile manipulator for cherry tomato, delta robot for strawberry
+Object.assign(FARMS.cherrytomato, { robot: 'amr', workflow: 'truss', startAges: [58, 62, 66, 70, 60, 64, 68, 72] });
 Object.assign(FARMS.cucumber, { startAges: [50, 54, 58, 62, 52, 56, 60, 64] });
 Object.assign(FARMS.pepper, { robot: 'cutter', focus: { radius: 2.4, lift: 0.5 }, startAges: [88, 92, 96, 100, 90, 94, 98, 104] });
 const HARVEST_VERB = { prune: 'prune', cut: 'cut', pull: 'pull', pick: 'pick', truss: 'cut truss', pollinate: 'pollinate' };
 
-function createFarmScene(CROP_ID, host) {
-  const FARM = FARMS[CROP_ID], SPEC = CROPS[CROP_ID], LIFE = SPEC.life;
+function createFarmScene(CROP_ID, host, robotKey) {
+  const FARM = robotKey && ROBOT_VARIANTS[robotKey] ? { ...FARMS[CROP_ID], robot: robotKey } : FARMS[CROP_ID], SPEC = CROPS[CROP_ID], LIFE = SPEC.life;
   const bodyBefore = new Set(document.body.children);
 
   /* ---------- 2. scene ---------- */
   const canvas = createCanvasElement(host);
   const viewer = createViewer(canvas, { radius: 4.2, target: V3(0, 1.0, -0.05), alpha: Math.PI / 2, beta: 1.2, lowerRadius: 0.5, upperRadius: 30, views: true });
   viewer.key.direction = V3(0.25, -0.6, -1).normalize(); viewer.key.position = V3(-3, 14, 12);
-  const container = createContainer(viewer.scene, { shadow: viewer.shadow, layout: FARM.layout });
+  const container = createContainer(viewer.scene, { shadow: viewer.shadow, layout: FARM.layout, rail: !ROBOT_VARIANTS[FARM.robot].kind });
   container.setCutaway({ side: true, roof: true });
+  if (!LITE) { try { const gl = new B.GlowLayer('glow', viewer.scene, { mainTextureFixedSize: 256, blurKernelSize: 24 }); gl.intensity = 0.55; viewer.glow = gl; } catch (e) { /* glow optional */ } }   // desktop: LEDs and panels bloom
   const rail = container.anchors.rail;
   const variant = ROBOT_VARIANTS[FARM.robot]; if (!variant.baseSpeeds) variant.baseSpeeds = { ...variant.speeds };   // variants share one speeds object: copy per scene
   const robotSpec = { ...variant, speeds: { ...variant.baseSpeeds } };
   const BASE_SPEEDS = variant.baseSpeeds;
-  const robot = createRobot(viewer.scene, { rail, shadow: viewer.shadow, spec: robotSpec });
+  const robot = robotSpec.kind ? createAltRobot(robotSpec.kind, viewer.scene, { rail, shadow: viewer.shadow, spec: robotSpec }) : createRobot(viewer.scene, { rail, shadow: viewer.shadow, spec: robotSpec });
   const sequencer = createSequencer(robot);
   const approach = deg(-70);
   const auto = { on: true };
@@ -3010,7 +3241,7 @@ function createFarmScene(CROP_ID, host) {
   }
   farm.tray = tray; farm.clearTray = () => tray.items.splice(0).forEach(n => n.dispose());
   const trayTarget = () => robot.trayWorld().add(V3(0, 0.1, 0));
-  const TRAY_DX = 0.22, TRAY_FLOOR_Y = 0.385;
+  const TRAY_DX = robot.trayDX ?? 0.22, TRAY_FLOOR_Y = robot.kind ? robot.trayWorld().y + 0.035 : 0.385;
   function placeAtTcp(node) { node.position.copyFrom(robot.tcpWorld()); node.rotation.set(0, 0, 0); }
 
   /* Common tail of every pick: lift, carry over the crate, release, drop. */
@@ -3332,13 +3563,14 @@ function createFarmScene(CROP_ID, host) {
   panel.addButtons(container.anchors.slots.map(s => ({ label: s.id, onClick: () => goToSlot(s) })));
   panel.addButtons([{ label: 'Home', onClick: () => { sequencer.stop(); robot.setGoal(robotSpec.home); } }]);
   panel.addSubsection('Joints');
-  const jointDefs = [
+  const armJointDefs = [
     ['x', 'Carriage', rail.fromX + 0.35, rail.toX - 0.35, 0.01, v => v.toFixed(2) + ' m'],
     ['h', 'Lift', robotSpec.hMin, robotSpec.hMax, 0.01, v => v.toFixed(2) + ' m'],
     ['yaw', 'Yaw', -200, 200, 1, v => v.toFixed(0) + '°', true], ['shoulder', 'Shoulder', -45, 135, 1, v => v.toFixed(0) + '°', true],
     ['elbow', 'Elbow', -165, -3, 1, v => v.toFixed(0) + '°', true], ['wrist', 'Wrist', -130, 130, 1, v => v.toFixed(0) + '°', true],
     ['roll', 'Roll', -180, 180, 1, v => v.toFixed(0) + '°', true], ['grip', 'Tool', 0, 0.045, 0.001, v => (v * 1000).toFixed(0) + ' mm']
   ];
+  const jointDefs = robot.jointDefs ? robot.jointDefs.map(([k, label, lo, hi, fmt, isAngle]) => isAngle ? [k, label, lo * 180 / Math.PI, hi * 180 / Math.PI, 1, fmt, true] : [k, label, lo, hi, 0.01, fmt]) : armJointDefs;   // each robot model brings its own joint list
   const jointSliders = {};
   jointDefs.forEach(([k, label, lo, hi, step, fmt, isAngle]) => {
     jointSliders[k] = panel.addSlider({ label, min: lo, max: hi, step, value: isAngle ? 0 : robot.q[k], format: fmt, onInput: v => { follow = false; manualMode(); robot.setJoints({ [k]: isAngle ? deg(v) : v }); } });
@@ -3385,10 +3617,12 @@ function createFarmScene(CROP_ID, host) {
   }
 
   /* ---------- 8. camera, focus rings, picking ---------- */
+  farm.lookId = 0;
   farm.look = (alpha, beta, radius, tgt) => {
-    const cam = viewer.camera, from = { alpha: cam.alpha, beta: cam.beta, radius: cam.radius, target: cam.target.clone() }, t0 = performance.now();
+    if (farm.interiorOn) farm.exitInterior();
+    const id = ++farm.lookId, cam = viewer.camera, from = { alpha: cam.alpha, beta: cam.beta, radius: cam.radius, target: cam.target.clone() }, t0 = performance.now();
     const step = () => {
-      if (farm.disposed) return;
+      if (farm.disposed || id !== farm.lookId) return;      // a newer camera move replaced this one
       const k = smoothstep((performance.now() - t0) / 900);
       cam.target = B.Vector3.Lerp(from.target, tgt, k); cam.alpha = lerp(from.alpha, alpha, k); cam.beta = lerp(from.beta, beta, k); cam.radius = lerp(from.radius, radius, k);
       if (k < 1) requestAnimationFrame(step);
@@ -3396,6 +3630,47 @@ function createFarmScene(CROP_ID, host) {
     step();
   };
   farm.overview = () => { const o = FARM.overview; farm.look(o[0], o[1], o[2] * farm.aspectScale(), V3(...o[3])); };
+  /* Interior view: first-person camera just inside the doors, looking along the aisle toward the exhaust fan, slightly below the horizontal,
+     with a wide lens and a fisheye post-process. The camera is an orbit camera with a tiny radius, so dragging turns the head. */
+  const FISHEYE_FS = 'precision highp float; varying vec2 vUV; uniform sampler2D textureSampler; uniform float asp; uniform float a;' +
+    'void main(){ vec2 q=(vUV-0.5)*2.0; q.x*=asp; float r=length(q); float th=r*a; if(th>1.5){ gl_FragColor=vec4(0.0,0.0,0.0,1.0); return; }' +
+    'float f = r<1e-4 ? a/tan(a) : tan(th)/(tan(a)*r); vec2 s=q*f; s.x/=asp; vec4 col=texture2D(textureSampler,0.5+0.5*s); gl_FragColor=vec4(col.rgb*smoothstep(1.5,1.25,th),1.0); }';
+  /* On-screen display for the interior camera: label and real clock time (24 h). */
+  const stamp = document.createElement('div'); stamp.className = 'camstamp'; stamp.style.display = 'none';
+  stamp.innerHTML = '<span class="cs-l">INTERIOR</span><div class="cs-b"><span class="cs-t"></span><span class="cs-c"></span></div>'; host.style.position = host.style.position || 'relative'; host.appendChild(stamp);
+  const p2 = n => String(n).padStart(2, '0');
+  const tSamples = [];                                                  // rolling mean of the container temperature (last 120 readings, about 30 s)
+  const tickStamp = () => { if (farm.tempNow) { tSamples.push(farm.tempNow()); if (tSamples.length > 120) tSamples.shift(); const m = tSamples.reduce((x, y) => x + y, 0) / tSamples.length; stamp.querySelector('.cs-c').textContent = 'AVG ' + m.toFixed(1) + ' \u00B0C'; } const d = new Date(); stamp.querySelector('.cs-t').textContent = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + '  ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()); };
+  let stampTimer = 0;
+  let inter = null;
+  farm.interiorOn = false;
+  farm.interior = () => {
+    if (inter) return; farm.lookId++;
+    const cam = viewer.camera, S = CONTAINER_SPEC, eng = viewer.engine, pitch = 0.07, r = 0.05;
+    inter = { lr: cam.lowerRadiusLimit, ur: cam.upperRadiusLimit, lb: cam.lowerBetaLimit, ub: cam.upperBetaLimit, pan: cam.panningSensibility, fov: cam.fov, cut: container.getCutaway() };
+    container.setCutaway({ side: false, roof: false });                         // closed walls and roof: it is the real interior
+    cam.lowerRadiusLimit = cam.upperRadiusLimit = r; cam.radius = r;
+    cam.lowerBetaLimit = 0.4; cam.upperBetaLimit = Math.PI - 0.4; cam.panningSensibility = 0; cam.fov = 1.8;
+    const eye = V3(-S.innerHalfLength + 0.35, S.ceilingY / 2, 0);                // centred vertically, 35 cm inside the doors
+    cam.target = eye.add(V3(r * Math.cos(pitch), -r * Math.sin(pitch), 0)); cam.alpha = Math.PI; cam.beta = Math.PI / 2 - pitch;
+    if (farm.hyperEnter) farm.hyperEnter();                                     // desktop extras (reflections, SSAO, DOF) live in hyper.js
+    B.Effect.ShadersStore.fisheyeFragmentShader = FISHEYE_FS;
+    const pp = new B.PostProcess('fisheye', 'fisheye', ['asp', 'a'], null, 1.0, cam);
+    pp.onApply = e => { e.setFloat('asp', eng.getRenderWidth() / eng.getRenderHeight()); e.setFloat('a', inter ? inter.a : 0.9); };
+    tickStamp(); stamp.style.display = 'flex'; clearInterval(stampTimer); stampTimer = setInterval(tickStamp, 250);
+    inter.pp = pp; inter.a = 0.9; farm.interiorOn = true; farm.fitFisheye();
+  };
+  /* Lens width follows the screen shape: the circular image just covers the frame (wide screens get a gentler lens, tall ones a stronger one). */
+  farm.fitFisheye = () => { if (!inter) return; const asp = (canvas.clientWidth || 1) / (canvas.clientHeight || 1), a = Math.min(0.525, Math.max(0.3, 0.75 / Math.sqrt(asp * asp + 1))); inter.a = a; viewer.camera.fov = 2 * a; };
+  viewer.onFrame(() => { if (inter) farm.fitFisheye(); });
+  farm.exitInterior = () => {
+    if (!inter) return; const cam = viewer.camera, i = inter; inter = null; farm.interiorOn = false;
+    stamp.style.display = 'none'; clearInterval(stampTimer);
+    try { i.pp.dispose(cam); } catch (e) { /* already gone */ }
+    if (farm.hyperExit) farm.hyperExit();
+    cam.lowerRadiusLimit = i.lr; cam.upperRadiusLimit = i.ur; cam.lowerBetaLimit = i.lb; cam.upperBetaLimit = i.ub; cam.panningSensibility = i.pan; cam.fov = i.fov;
+    container.setCutaway(i.cut);
+  };
   farm.aspectScale = () => (canvas.clientWidth && canvas.clientWidth < canvas.clientHeight * 1.1 ? 0.62 : 1);
   const plantMeshIndex = new Map();
   plants.forEach((p, i) => p.plant.meshes.forEach(m => plantMeshIndex.set(m, i)));
@@ -3407,7 +3682,7 @@ function createFarmScene(CROP_ID, host) {
     if (focus) { const p = slotWorld(plants[index].slot), side = p.z > rail.z ? -Math.PI / 2 : Math.PI / 2; farm.look(side, 1.15, FARM.focus.radius, p.add(V3(0, FARM.focus.lift, 0))); }
     refreshPlantSliders(); [...plantButtons.children].forEach((b, k) => b.classList.toggle('on', k === index)); farm.onPlantChanged && farm.onPlantChanged();
   };
-  farm.clearFocus = () => { farm.focus = null; ringF.setEnabled(false); farm.overview(); };
+  farm.clearFocus = noLook => { farm.focus = null; ringF.setEnabled(false); if (!noLook) farm.overview(); };
   farm.setTaskRing = i => { if (i === null || i === undefined || i < 0) { ringT.setEnabled(false); return; } ringT.parent = plants[i].slot.node; ringT.position.set(0, FARM.layout === 'buckets' ? 0.012 : 0.006, 0); ringT.setEnabled(true); };
   viewer.scene.onPointerObservable.add(info => {
     if (info.type !== B.PointerEventTypes.POINTERTAP) return;
@@ -3465,6 +3740,7 @@ function createOps(farm) {
     proc: { tank: 88, ec: ecMid, ph: 6.0, temp: 21 }, stats: { done: 0, failed: 0 }, outPrev: { tank: false, ec: false, ph: false },
     hist: [], replay: false, vi: 0, toast: () => {}, onChange: () => {}
   };
+  farm.tempNow = () => o.proc.temp;                       // container air temperature (C), read by the interior camera display
   let dayAcc = 0, execTimer = 0, assignTimer = 0, jobKeys = new Set();
   const clamp2 = (v, a, b) => Math.max(a, Math.min(b, v));
   o.out = k => k === 'tank' ? o.proc.tank < 30 : o.proc[k] < range[k][0] || o.proc[k] > range[k][1];
@@ -3753,9 +4029,13 @@ function createDashboard(farm, ops) {
   const rcam = new B.FreeCamera('robotCam', V3(0, 1, 0), scene); rcam.fov = 1.15; rcam.minZ = 0.02; rcam.maxZ = 6; rcam.layerMask = 0xFFFFFFF7;
   const ccam = new B.FreeCamera('chanCam', V3(0, 1.15, 0), scene); ccam.fov = 1.7; ccam.minZ = 0.05; ccam.maxZ = 12; ccam.layerMask = 0xFFFFFFF7;
   const camTopY = () => SPEC.archetype === 'vine' ? 0.8 : FARM.layout === 'gutter' ? 1.15 : 0.8;
-  let activeCh = 0;
+  let activeCh = 0, tankView = false;                                // tankView: Auto mode during dose/refill shows the tank instead of a channel
   const chCenter = ch => { const a = farm.slotWorld(ch * 2), b = farm.slotWorld(ch * 2 + 1); return a.add(b).scale(0.5); };
   const setChan = ch => { const c = chCenter(ch), ty = camTopY(), side = c.z > farm.container.anchors.rail.z ? -1 : 1; ccam.position.set(c.x, ty + 0.35, farm.container.anchors.rail.z + side * 0.05); ccam.setTarget(V3(c.x, ty * 0.75, c.z)); };
+  const setTankCam = () => {                                         // fixed view of the nutrient tank, from the aisle side
+    const t = farm.container.anchors.tank.getAbsolutePosition(), z = farm.container.anchors.rail.z;
+    ccam.position.set(t.x - Math.sign(t.x || 1) * 1.6, t.y + 1.3, z); ccam.setTarget(V3(t.x, t.y + 0.35, t.z));
+  };
   setChan(0);
   const cvR = $('cvR'), cvC = $('cvC'), ovR = $('ovR'), ovC = $('ovC');
   const det = plants.map(() => { const mk = () => { const d = document.createElement('div'); d.className = 'det'; d.innerHTML = '<span class="chip"></span>'; return d; }; ovR.innerHTML = ''; return { r: mk(), c: mk(), k: 1 }; });
@@ -3765,9 +4045,12 @@ function createDashboard(farm, ops) {
   /* Overlay chips and HUD texts (about once per second). */
   function camText() {
     const sel = $('chSel').value; let ci = activeCh;
-    if (sel === 'auto') { if (ops.current && ops.current.i !== undefined) ci = ops.current.i >> 1; } else ci = 'ABCD'.indexOf(sel);
-    if (ci !== activeCh) { activeCh = ci; setChan(ci); }
-    $('chTitle').textContent = 'Channel ' + 'ABCD'[activeCh] + ' camera';
+    const cur = ops.current, wantTank = sel === 'auto' && !!cur && (cur.type === 'dose' || cur.type === 'refill');
+    if (sel === 'auto') { if (cur && cur.i !== undefined) ci = cur.i >> 1; } else ci = 'ABCD'.indexOf(sel);
+    if (wantTank && !tankView) setTankCam();
+    if (!wantTank && (tankView || ci !== activeCh)) { activeCh = ci; setChan(ci); }
+    tankView = wantTank;
+    $('chTitle').textContent = tankView ? 'Tank camera' : 'Channel ' + 'ABCD'[activeCh] + ' camera';
     if (!ui.camsOn) return;
     plants.forEach((p, i) => {
       const g = growing(p), r = farm.ripeScore(i), tk = taskOf(p), d = det[i], good = r >= 90;
@@ -3777,7 +4060,7 @@ function createDashboard(farm, ops) {
       [d.r, d.c].forEach(el => { el.firstChild.innerHTML = h; el.firstChild.style.background = colr; el.style.borderColor = colr; });
     });
     $('hudR').textContent = (ui.depth ? 'RGB-D depth' : 'RGB-D') + ' · ' + (ops.current ? ops.label(ops.current) + ' · ' + ops.current.status : 'idle');
-    $('hudC').textContent = 'Channel ' + 'ABCD'[activeCh] + ' · plants ' + (activeCh * 2 + 1) + ' and ' + (activeCh * 2 + 2);
+    $('hudC').textContent = tankView ? 'Tank · ' + ops.current.type + ' in progress' : 'Channel ' + 'ABCD'[activeCh] + ' · plants ' + (activeCh * 2 + 1) + ' and ' + (activeCh * 2 + 2);
   }
   $('chSel').onchange = () => { camText(); };
 
@@ -3814,7 +4097,7 @@ function createDashboard(farm, ops) {
     plants.forEach((p, i) => {
       const d = det[i], c = farm.slotWorld(i);
       show(d.r, pr && Math.hypot(c.x - hp.x, c.z - hp.z) < 1.6 ? boxOf(pr, i) : null, pr);
-      show(d.c, pc && (i >> 1) === activeCh ? boxOf(pc, i) : null, pc);
+      show(d.c, pc && !tankView && (i >> 1) === activeCh ? boxOf(pc, i) : null, pc);
     });
   }
   let camTick = 0;
@@ -3851,11 +4134,18 @@ function createDashboard(farm, ops) {
   $('camT').onclick = () => ui.setCams(!ui.camsOn);
 
   /* ---------- 6. 3D card: scene controls and full screen ---------- */
-  $('sceneB').onclick = () => farm.togglePanel();
+  if ($('sceneB')) $('sceneB').onclick = () => farm.togglePanel();
   const card = $('card3d');
   ui.setFullscreen = on => { card.classList.toggle('fs', on); $('fsB').textContent = on ? 'Exit full screen' : 'Full screen'; document.body.classList.toggle('noscroll', on); };
-  $('fsB').onclick = () => ui.setFullscreen(!card.classList.contains('fs'));
-  $('ovB').onclick = () => { ui.focusId = null; farm.clearFocus(); $('chSel').value = 'auto'; ui.render(); };
+  $('fsB').onclick = () => { ui.setFullscreen(!card.classList.contains('fs')); const m = $('tmenu'); if (m) m.hidden = true; };
+  /* One button toggles the two general views; its label names the view it will switch to. */
+  if ($('viewB')) {
+    const lab = () => { const t = farm.interiorOn ? 'Overview' : 'Interior'; if ($('viewB').textContent !== t) $('viewB').textContent = t; };
+    $('viewB').onclick = () => { ui.focusId = null; farm.clearFocus(true); $('chSel').value = 'auto'; if (farm.interiorOn) farm.overview(); else farm.interior(); ui.render(); lab(); };
+    farm.viewer.onFrame(lab); lab();
+  }
+  if ($('ivB')) $('ivB').onclick = () => { ui.focusId = null; farm.clearFocus(true); $('chSel').value = 'auto'; farm.interior(); ui.render(); };
+  if ($('ovB')) $('ovB').onclick = () => { ui.focusId = null; farm.clearFocus(); $('chSel').value = 'auto'; ui.render(); };
 
   ui.dispose = () => {
     ui.setFullscreen(false); try { if (ui.camsOn) { ui.setDepth(false); } } catch (e) { /* scene already gone */ }
@@ -3864,6 +4154,373 @@ function createDashboard(farm, ops) {
   ui.setCams(ui.camsOn);
   ui.render();
   return ui;
+}
+
+/* ======================================================================
+   HYPER-REAL SUBMENU (desktop: all items; phones: only the cheap MOBILE_OK subset): every visual upgrade is an independent switch.
+   createHyper(farm, ops) -> { items, set(id, on), get(id), preset(name), setAll(on) }
+   Sections: 0 cost table · 1 helpers · 2 render items · 3 interior items · 4 robot detail · 5 container detail ·
+             6 scene items (water, plants, day/night, harvest, screens, sound) · 7 registry · 8 menu UI
+   ====================================================================== */
+
+/* ---------- 0. measured cost per item (ms added per frame by the software renderer, relative; filled by the benchmark) ---------- */
+const HYPER_COST = {"grain": {"ms": 0, "pct": 0.0, "std": true}, "sharpen": {"ms": 0, "pct": 0.0, "std": true}, "chroma": {"ms": 0, "pct": 0.0, "std": true}, "msaa": {"ms": 2.0, "pct": 0.2, "std": true}, "aniso": {"ms": 294.0, "pct": 38.6, "std": false}, "glow": {"ms": 16.0, "pct": 2.1, "std": true}, "beams": {"ms": 47.0, "pct": 6.2, "std": true}, "daynight": {"ms": 0, "pct": 0.0, "std": true}, "probe": {"ms": 0, "pct": 0.0, "std": true}, "ssao": {"ms": 355.0, "pct": 46.6, "std": false}, "dof": {"ms": 47.0, "pct": 6.2, "std": true}, "robot": {"ms": 0, "pct": 0.0, "std": true}, "container": {"ms": 0, "pct": 0.0, "std": true}, "plants": {"ms": 0, "pct": 0.0, "std": true}, "ripples": {"ms": 0, "pct": 0.0, "std": true}, "screens": {"ms": 0, "pct": 0.0, "std": true}, "motion": {"ms": 0, "pct": 0.0, "std": true}, "harvest": {"ms": 0, "pct": 0.0, "std": true}, "mtune": {"ms": 0, "pct": 0.0, "std": true}, "bakedao": {"ms": 10, "pct": 1.4, "std": true}, "wear": {"ms": 12, "pct": 1.6, "std": true}, "micro": {"ms": 26, "pct": 3.5, "std": true}, "envlight": {"ms": 0, "pct": 0.0, "std": true}, "specaa": {"ms": 40, "pct": 5.6, "std": true}, "leafwater": {"ms": 22, "pct": 3.0, "std": true}, "decals": {"ms": 21, "pct": 2.9, "std": true}};            // id -> { ms, pct, std }   (replaced by the benchmark script)
+
+function createHyper(farm, ops) {
+  const sc = farm.viewer.scene, pipe = farm.viewer.post && farm.viewer.post.pipe, cam = farm.viewer.camera;
+  const S = CONTAINER_SPEC, root = farm.container.root, robot = farm.robot, body = robot.body;
+  const flags = {}, items = [], frameFns = [];
+  const mat = n => sc.getMaterialByName(n);
+  const track = (arr, m) => { m.isPickable = false; arr.push(m); return m; };
+
+  /* ---------- 1. helpers ---------- */
+  const box = (w, h, d, x, y, z, m, arr) => { const b = B.MeshBuilder.CreateBox('hx', { width: w, height: h, depth: d }, sc); b.position.set(x, y, z); b.material = m; return track(arr, b); };
+  const cyl = (dia, h, x, y, z, m, arr, rot) => { const c = B.MeshBuilder.CreateCylinder('hx', { diameter: dia, height: h, tessellation: 14 }, sc); c.position.set(x, y, z); if (rot) c.rotation.set(rot[0], rot[1], rot[2]); c.material = m; return track(arr, c); };
+  const mergeTo = (arr, parent, name) => {                          // many small meshes -> one draw call, in the local space of "parent"
+    const meshes = arr.splice(0); if (!meshes.length) return null;
+    const merged = B.Mesh.MergeMeshes(meshes, true, true, undefined, false, true); merged.name = name; if (parent) merged.parent = parent;
+    merged.isPickable = false; merged.receiveShadows = true; return merged;
+  };
+  const groups = {};                                                // item id -> [meshes/nodes toggled together]
+  const addTo = (id, node) => { (groups[id] = groups[id] || []).push(node); return node; };
+  const emissive = (name, hex, k) => createPBR(sc, name, { color: '#000000', emissive: hex, emissiveIntensity: k });
+
+  /* ---------- 2. render items (post-processing and texture quality) ---------- */
+  const R = {
+    grain: on => { if (pipe) pipe.grainEnabled = on; },
+    sharpen: on => { if (pipe) pipe.sharpenEnabled = on; },
+    chroma: on => { if (pipe) pipe.chromaticAberrationEnabled = on; },
+    msaa: on => { if (pipe) pipe.samples = on ? 4 : 1; },
+    aniso: on => { sc.textures.forEach(t => { if ('anisotropicFilteringLevel' in t) t.anisotropicFilteringLevel = on ? 16 : 2; }); },
+    glow: on => { if (farm.viewer.glow) farm.viewer.glow.isEnabled = on; },
+    beams: on => { sc.meshes.forEach(m => { if (m.name === 'ledBeam') m.setEnabled(on); }); }
+  };
+
+  /* ---------- 3. interior-only items (reflection probe, SSAO, depth of field); farm_scene calls hyperEnter/hyperExit ---------- */
+  const I = { on: false, probe: null, env: null, envI: 1, ssao: null };
+  const interiorFx = {
+    probe: on => {
+      if (on && I.on && !I.probe) {
+        I.env = sc.environmentTexture; I.envI = sc.environmentIntensity;
+        const p = new B.ReflectionProbe('inProbe', 256, sc); p.position = V3(0, S.ceilingY / 2, 0);
+        sc.meshes.forEach(m => { if (m.isVisible && m.isEnabled() && m.getTotalVertices() > 0 && !/^(sky|studioFloor|ring|targetMarker|slotMarker|ledBeam)/.test(m.name)) p.renderList.push(m); });
+        p.refreshRate = B.RenderTargetTexture.REFRESHRATE_RENDER_ONCE; I.probe = p;
+        const done = () => { if (I.probe === p) { sc.environmentTexture = p.cubeTexture; sc.environmentIntensity = 1.3; } };   // swap only after the probe is rendered (avoids a framebuffer feedback loop)
+        p.cubeTexture.onAfterUnbindObservable.addOnce(() => setTimeout(done, 0));
+      } else if (!on && I.probe) { sc.environmentTexture = I.env; sc.environmentIntensity = I.envI; I.probe.dispose(); I.probe = null; }
+    },
+    ssao: on => {
+      if (on && I.on && !I.ssao) {
+        try { const sp = new B.SSAO2RenderingPipeline('ssaoI', sc, { ssaoRatio: 0.4, blurRatio: 0.7 }, [cam]); sp.radius = 0.5; sp.totalStrength = 0.8; sp.samples = 8; sp.expensiveBlur = false; sp.maxZ = 12; I.ssao = sp; } catch (e) { /* optional */ }
+      } else if (!on && I.ssao) { try { sc.postProcessRenderPipelineManager.detachCamerasFromRenderPipeline('ssaoI', cam); I.ssao.dispose(); } catch (e) { /* gone */ } I.ssao = null; }
+    },
+    dof: on => {
+      if (!pipe) return;
+      if (on && I.on) { pipe.depthOfFieldEnabled = true; pipe.depthOfFieldBlurLevel = B.DepthOfFieldEffectBlurLevel.Low; const d = pipe.depthOfField; d.focalLength = 40; d.fStop = 4; d.focusDistance = 4500; d.lensSize = 30; }
+      else pipe.depthOfFieldEnabled = false;
+    }
+  };
+  farm.hyperEnter = () => { I.on = true; ['probe', 'ssao', 'dof'].forEach(k => interiorFx[k](!!flags[k])); };
+  farm.hyperExit = () => { I.on = false; ['probe', 'ssao', 'dof'].forEach(k => interiorFx[k](false)); };
+
+  /* ---------- 4. robot detail ---------- */
+  (function robotDetail() {
+    if (!body.shoulder) return;                                      // detail kit is built for the arm robot only
+    const dark = mat('robDark'), alu = mat('robAlu'), orange = mat('robOrange'), rubber = mat('robRubber');
+    const cA = [], sA = [], eA = [], wA = [], bA = [], ringMat = emissive('hxRing', '#48e0ff', 3);
+    // carriage: electronics vents, door seam, corner bolts, cable chain
+    [1, -1].forEach(sz => { for (let k = 0; k < 5; k++) box(0.12, 0.007, 0.004, 0.16, 0.215 + k * 0.018, sz * 0.172, dark, cA); box(0.224, 0.002, 0.344, 0.16, 0.265, 0, dark, cA); });
+    [1, -1].forEach(sx => [1, -1].forEach(sz => cyl(0.014, 0.012, sx * 0.27, 0.212, sz * 0.2, alu, cA, [0, 0, 0])));
+    for (let k = 0; k < 9; k++) box(0.034, 0.03, 0.018, -0.1 + k * 0.045, 0.19 + 0.025 * Math.sin(k / 8 * Math.PI), 0.235, k % 2 ? dark : rubber, cA);
+    // joints: bolt circles, orange rings, cables along the links
+    const joint = (arr, dia, w) => { [1, -1].forEach(s => {
+      const ring = B.MeshBuilder.CreateTorus('hx', { diameter: dia * 1.02, thickness: 0.007, tessellation: 28 }, sc); ring.rotation.x = Math.PI / 2; ring.position.z = s * w / 2; ring.material = orange; track(arr, ring);
+      for (let k = 0; k < 6; k++) { const a = k / 6 * 6.2832; cyl(0.011, 0.008, Math.cos(a) * dia * 0.32, Math.sin(a) * dia * 0.32, s * (w / 2 + 0.003), alu, arr, [Math.PI / 2, 0, 0]); } }); };
+    joint(sA, 0.13, 0.12); joint(eA, 0.115, 0.115); joint(wA, 0.085, 0.09);
+    cyl(0.011, farm.robotSpec.L1, farm.robotSpec.L1 / 2, 0.03, 0.062, dark, sA, [0, 0, Math.PI / 2]);
+    cyl(0.011, farm.robotSpec.L2, farm.robotSpec.L2 / 2, 0.026, 0.056, dark, eA, [0, 0, Math.PI / 2]);
+    addTo('robot', mergeTo(cA, body.carriage, 'hxCarriage')); addTo('robot', mergeTo(sA, body.shoulder, 'hxShoulder')); addTo('robot', mergeTo(eA, body.elbow, 'hxElbow')); addTo('robot', mergeTo(wA, body.wrist, 'hxWrist'));
+    // wrist camera LED ring and logo plates (own materials)
+    const lr = B.MeshBuilder.CreateTorus('hxLensRing', { diameter: 0.026, thickness: 0.003, tessellation: 24 }, sc); lr.parent = body.camera; lr.rotation.x = Math.PI / 2; lr.position.z = 0.017; lr.material = ringMat; lr.isPickable = false; addTo('robot', lr);
+    const tex = createCanvasTexture(sc, 256, (c, s) => { c.fillStyle = '#e0742a'; c.fillRect(0, 0, s, s); c.fillStyle = '#fff'; c.font = 'bold 54px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('HYDROBOT', s / 2, s / 2); });
+    const logoMat = createPBR(sc, 'hxLogo', { color: '#ffffff', roughness: 0.5, albedoTexture: tex });
+    [1, -1].forEach(sz => { const p = B.MeshBuilder.CreatePlane('hxLogo', { width: 0.13, height: 0.03 }, sc); p.parent = body.carriage; p.position.set(0.16, 0.3, sz * 0.1735); p.rotation.y = sz > 0 ? Math.PI : 0; p.material = logoMat; p.isPickable = false; addTo('robot', p); });
+    // status beacon (green idle, amber working, red failed), updated per frame
+    const bm = emissive('hxBeacon', '#53ff8f', 3), bc = B.MeshBuilder.CreateSphere('hxBeacon', { diameter: 0.04, segments: 12 }, sc); bc.parent = body.carriage; bc.position.set(0.16, 0.37, 0); bc.material = bm; bc.isPickable = false; addTo('robot', bc);
+    frameFns.push(() => { if (!flags.robot) return; const cur = ops.current, c = !cur ? [0.33, 1, 0.55] : cur.status === 'failed' ? [1, 0.2, 0.2] : [1, 0.7, 0.1]; bm.emissiveColor.set(c[0], c[1], c[2]); });
+  })();
+
+  /* ---------- 5. container detail ---------- */
+  (function containerDetail() {
+    const steel = mat('galvanized') || mat('robAlu'), dark = mat('robDark'), a = [];
+    const hl = S.innerHalfLength, hw = S.innerHalfWidth;
+    for (let x = -hl + 0.5; x < hl - 0.3; x += 0.55) box(0.012, 0.006, 2.0, x, 0.004, 0, dark, a);                                          // floor drainage grooves
+    [0.55, -0.62].forEach(z => { box(hl * 2 - 0.9, 0.03, 0.2, 0, S.ceilingY - 0.1, z, dark, a); cyl(0.05, hl * 2 - 1.0, 0, S.ceilingY - 0.15, z + 0.04, steel || dark, a, [0, 0, Math.PI / 2]); });  // cable trays and conduits
+    cyl(0.035, hl * 2 - 1.0, 0, S.ceilingY - 0.07, 0.15, mat('robWhite') || dark, a, [0, 0, Math.PI / 2]);                                  // supply pipe
+    for (let x = -hl + 1; x < hl - 0.5; x += 1.6) cyl(0.07, 0.03, x, S.ceilingY - 0.07, 0.15, dark, a, [0, 0, Math.PI / 2]);                 // pipe couplings
+    const seal = mat('robRubber'); [1, -1].forEach(s => box(0.03, 2.2, 0.03, -hl + 0.01, 1.2, s * (hw - 0.02), seal, a)); box(0.03, 0.03, hw * 2 - 0.06, -hl + 0.01, 2.3, 0, seal, a);   // door seal
+    // exterior corrugation ribs: one mesh per long wall, so the rib mesh on the cut-away wall disappears together with that wall
+    const fw = farm.container.parts.wallFront, frontSign = fw.getBoundingInfo().boundingBox.centerWorld.z >= 0 ? 1 : -1, ribs = {};
+    [1, -1].forEach(sg => { const r = []; for (let x = -hl + 0.1; x < hl; x += 0.11) box(0.05, 2.3, 0.04, x, 1.3, sg * (hw + 0.085), steel || dark, r); ribs[sg] = addTo('container', mergeTo(r, root, 'hxRibs' + sg)); });
+    frameFns.push(() => { const cut = farm.container.getCutaway().side; ribs[frontSign].setEnabled(!!flags.container && !cut); });
+    addTo('container', mergeTo(a, root, 'hxContainer'));
+  })();
+
+  /* ---------- 6. scene items ---------- */
+  // 6a water ripples: animated normal map on the water material
+  const water = mat('water'), origBump = water && water.bumpTexture; let rippleTex = null;      // origBump: the water's built-in ripple map, restored when the switch is off
+  const S6 = {
+    ripples: on => { if (!water) return; if (on && !rippleTex) { rippleTex = createNormalMapFromHeight(sc, 256, createFbm(77, 10, 10, 4), { strength: 3 }); rippleTex.uScale = rippleTex.vScale = 3; rippleTex.wrapU = rippleTex.wrapV = B.Texture.WRAP_ADDRESSMODE; }
+      water.bumpTexture = on ? rippleTex : origBump; if (on) water.bumpTexture.level = 0.35; },
+    // 6b plant variation: a different heading per plant
+    plants: on => { (farm.plants || []).forEach((p, i) => { if (p.plant && p.plant.root) p.plant.root.rotation.y = on ? ((i * 2.399) % 6.2832) : 0; }); }
+  };
+  frameFns.push(dt => { if (flags.ripples && rippleTex) { rippleTex.uOffset += dt * 0.03; rippleTex.vOffset += dt * 0.017; } });
+
+  // 6c robot motion: body leans with rail acceleration
+  let vx = 0, lastX = robot.root.position.x;
+  frameFns.push(dt => {
+    if (!dt) return; const x = robot.root.position.x, v = (x - lastX) / dt; lastX = x;
+    const acc = (v - vx) / dt; vx = v;
+    const lean = flags.motion ? Math.max(-0.05, Math.min(0.05, -acc * 0.012)) : 0;
+    if (body.carriage) body.carriage.rotation.z += (lean - body.carriage.rotation.z) * Math.min(1, dt * 8);
+  });
+
+  // 6d day/night: LEDs, light cones, glow and ambient follow a photoperiod (16 h on, 8 h off, compressed to 96 s)
+  const dn = { lit: 1 }, ledMats = sc.materials.filter(m => /led|panel/i.test(m.name) && m.emissiveColor);
+  const ledBase = ledMats.map(m => ({ m, k: m.emissiveIntensity, c: m.emissiveColor.clone() }));
+  const beamMat = mat('beamMat'), envBase = sc.environmentIntensity, lightBase = sc.lights.filter(l => /ceil/.test(l.name)).map(l => ({ l, i: l.intensity }));
+  const applyDay = f => {
+    ledBase.forEach(b => { if (b.m.emissiveIntensity !== undefined) b.m.emissiveIntensity = b.k * (0.05 + 0.95 * f); else b.m.emissiveColor.copyFrom(b.c.scale(0.05 + 0.95 * f)); });
+    if (beamMat) beamMat.alpha = f; if (farm.viewer.glow) farm.viewer.glow.intensity = 0.55 * f; lightBase.forEach(o => { o.l.intensity = o.i * (0.15 + 0.85 * f); });
+    if (!I.probe) sc.environmentIntensity = envBase * (0.45 + 0.55 * f);
+  };
+  frameFns.push(() => { if (!flags.daynight) return; const p = (performance.now() / 96000) % 1, f = p < 0.667 ? 1 : 0, s = dn.lit + (f - dn.lit) * 0.02; dn.lit = s; applyDay(s); });
+  S6.daynight = on => { if (!on) { dn.lit = 1; applyDay(1); } };
+
+  // 6e harvest feedback: green burst at the tool point and the bin fills with produce
+  const bin = farm.container.anchors.bin, binItems = [], binMat = createPBR(sc, 'hxProduce', { color: '#4f9f3a', roughness: 0.6 });
+  let lastHarv = farm.stats.harvested;
+  const bursts = [];
+  frameFns.push(dt => {
+    if (farm.stats.harvested !== lastHarv) {
+      const grew = farm.stats.harvested > lastHarv; lastHarv = farm.stats.harvested;
+      if (flags.harvest && grew) {
+        const p = robot.tcpWorld(), ps = new B.ParticleSystem('hxBurst', 40, sc); ps.emitter = p; ps.minEmitBox = V3(-0.02, 0, -0.02); ps.maxEmitBox = V3(0.02, 0, 0.02);
+        ps.particleTexture = sc._hxDot || (sc._hxDot = createCanvasTexture(sc, 32, (c, s) => { const g = c.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, s, s); }));
+        ps.color1 = new B.Color4(0.6, 1, 0.4, 1); ps.color2 = new B.Color4(0.9, 1, 0.6, 1); ps.colorDead = new B.Color4(0.3, 0.8, 0.2, 0);
+        ps.minSize = 0.008; ps.maxSize = 0.02; ps.minLifeTime = 0.4; ps.maxLifeTime = 0.9; ps.emitRate = 400; ps.targetStopDuration = 0.12; ps.disposeOnStop = true;
+        ps.direction1 = V3(-0.5, 0.8, -0.5); ps.direction2 = V3(0.5, 1.4, 0.5); ps.gravity = V3(0, -2, 0); ps.minEmitPower = 0.4; ps.maxEmitPower = 1; ps.start(); bursts.push(ps);
+        if (bin && binItems.length < 24) { const b = B.MeshBuilder.CreateSphere('hxProduce', { diameter: 0.1, segments: 8 }, sc), n = binItems.length; b.material = binMat; b.parent = bin; b.isPickable = false; b.scaling.y = 0.6;
+          b.position.set(-0.17 + (n % 4) * 0.115, 0.52 + Math.floor(n / 12) * 0.05, -0.12 + (Math.floor(n / 4) % 3) * 0.12); binItems.push(b); }
+      }
+    }
+    binItems.forEach(b => b.setEnabled(!!flags.harvest));
+  });
+
+  // 6f live screens: cabinet display shows the real EC, pH and temperature
+  const scr = B.MeshBuilder.CreatePlane('hxScreen', { width: 0.3, height: 0.2 }, sc), sdt = new B.DynamicTexture('hxScreenTex', { width: 256, height: 170 }, sc, true), sm = new B.StandardMaterial('hxScreenMat', sc);
+  sm.emissiveTexture = sdt; sm.disableLighting = true; sm.backFaceCulling = true; scr.material = sm; scr.parent = farm.container.anchors.cabinet; scr.position.set(-0.1425, 0.18, 0); scr.rotation.y = Math.PI / 2; scr.isPickable = false; addTo('screens', scr);
+  let scrT = 0;
+  frameFns.push(dt => {
+    if (!flags.screens) return; scrT -= dt; if (scrT > 0) return; scrT = 1; const c = sdt.getContext(), P = ops.proc;
+    c.fillStyle = '#04141a'; c.fillRect(0, 0, 256, 170); c.fillStyle = '#4af0b0'; c.font = 'bold 22px monospace'; c.fillText('HYDROBOT  DAY ' + ops.day, 12, 28);
+    c.font = '20px monospace'; c.fillText('EC    ' + P.ec.toFixed(2) + ' mS/cm', 12, 70); c.fillText('pH    ' + P.ph.toFixed(2), 12, 100); c.fillText('TEMP  ' + P.temp.toFixed(1) + ' C', 12, 130); c.fillText('TANK  ' + Math.round(P.tank) + ' %', 12, 158); sdt.update();
+  });
+
+  // 6g sound: fan hum plus a servo whine that follows arm and rail speed (needs the switch click as user gesture)
+  const snd = { ctx: null };
+  S6.sound = on => {
+    if (on && !snd.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; const ctx = snd.ctx = new AC(), out = ctx.createGain(); out.gain.value = 0.6; out.connect(ctx.destination);
+      const nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const noise = ctx.createBufferSource(); noise.buffer = nb; noise.loop = true; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 220; const ng = ctx.createGain(); ng.gain.value = 0.18; noise.connect(lp); lp.connect(ng); ng.connect(out); noise.start();
+      const hum = ctx.createOscillator(); hum.frequency.value = 57; const hg = ctx.createGain(); hg.gain.value = 0.03; hum.connect(hg); hg.connect(out); hum.start();
+      const servo = ctx.createOscillator(); servo.type = 'sawtooth'; servo.frequency.value = 300; const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 6; bp.frequency.value = 700; const sg = ctx.createGain(); sg.gain.value = 0; servo.connect(bp); bp.connect(sg); sg.connect(out); servo.start();
+      snd.servo = servo; snd.sg = sg; snd.prev = null;
+    }
+    if (snd.ctx) { if (on) snd.ctx.resume(); else snd.ctx.suspend(); }
+  };
+  frameFns.push(dt => {
+    if (!flags.sound || !snd.ctx || !dt) return; const q = robot.q, cur = [q.x, q.h, q.yaw || 0, q.shoulder || 0, q.elbow || 0, q.wrist || 0, q.roll, q.grip, q.z || 0, q.lx || 0, q.lz || 0, q.dy || 0];
+    let m = 0; if (snd.prev) for (let i = 0; i < cur.length; i++) m += Math.abs(cur[i] - snd.prev[i]); snd.prev = cur;
+    const sp = Math.min(1, m / dt / 1.5), t = snd.ctx.currentTime; snd.sg.gain.setTargetAtTime(0.05 * sp, t, 0.08); snd.servo.frequency.setTargetAtTime(260 + 500 * sp, t, 0.1);
+  });
+
+  /* ---------- 7. registry ---------- */
+  const MOBILE_OK = new Set(['robot', 'container', 'plants', 'screens', 'motion', 'harvest', 'daynight', 'sound', 'mtune', 'bakedao', 'specaa', 'decals']);   // the only items offered on phones (LITE)
+  const mk = (id, label, group, fn, def = true) => { if (LITE && !MOBILE_OK.has(id)) return; items.push({ id, label, group, fn, def }); };
+  mk('grain', 'Film grain', 'Post-processing', R.grain); mk('sharpen', 'Sharpen', 'Post-processing', R.sharpen); mk('chroma', 'Chromatic aberration', 'Post-processing', R.chroma);
+  mk('msaa', 'MSAA 4x anti-aliasing', 'Post-processing', R.msaa); mk('aniso', 'Anisotropic textures 16x', 'Post-processing', R.aniso, false);
+  mk('glow', 'LED glow', 'Lighting', R.glow); mk('beams', 'LED light cones', 'Lighting', R.beams); mk('daynight', 'Day / night LED cycle', 'Lighting', S6.daynight);
+  mk('probe', 'Interior reflections (Interior view)', 'Lighting', on => interiorFx.probe(on)); mk('ssao', 'Ambient occlusion (Interior view)', 'Lighting', on => interiorFx.ssao(on), false); mk('dof', 'Depth of field (Interior view)', 'Lighting', on => interiorFx.dof(on));
+  mk('robot', 'Robot detail', 'Models', on => (groups.robot || []).forEach(n => n.setEnabled(on))); mk('container', 'Container detail', 'Models', on => (groups.container || []).forEach(n => n.setEnabled(on)));
+  mk('plants', 'Plant variation', 'Models', S6.plants); mk('ripples', 'Water ripples', 'Models', S6.ripples); mk('screens', 'Live equipment screens', 'Models', on => (groups.screens || []).forEach(n => n.setEnabled(on)));
+  mk('motion', 'Robot sway on braking', 'Behaviour', () => {}); mk('harvest', 'Harvest feedback', 'Behaviour', () => {}); mk('sound', 'Sound', 'Behaviour', S6.sound, false);
+  const M = (typeof createHyperMaterials === 'function') ? createHyperMaterials(farm) : {};
+  mk('mtune', 'Material tuning', 'Materials', M.mtune); mk('bakedao', 'Baked ambient occlusion', 'Materials', M.bakedao); mk('wear', 'Wear and dirt textures', 'Materials', M.wear); mk('micro', 'Micro surface detail', 'Materials', M.micro);
+  mk('envlight', 'Reflections of the real lights', 'Materials', M.envlight); mk('specaa', 'Specular anti-aliasing', 'Materials', M.specaa); mk('leafwater', 'Leaf sheen and glossy water', 'Materials', M.leafwater); mk('decals', 'Labels and decals', 'Materials', M.decals);
+  const byId = Object.fromEntries(items.map(i => [i.id, i]));
+  const api = {
+    items, flags,
+    set(id, on) { const it = byId[id]; if (!it) return; flags[id] = on; try { it.fn(on); } catch (e) { console.warn('hyper', id, e); } if (api.onChange) api.onChange(); },
+    get: id => !!flags[id],
+    setAll(on) { items.forEach(i => api.set(i.id, on && (i.id !== 'sound' || false))); },
+    preset(name) { items.forEach(i => api.set(i.id, name === 'high' ? i.id !== 'sound' : !!(HYPER_COST[i.id] && HYPER_COST[i.id].std) && i.def)); }
+  };
+  farm.viewer.onFrame(dt => frameFns.forEach(f => f(dt)));
+
+  /* ---------- 8. menu UI (new "Hyper" tab in Menu) ---------- */
+  (function ui() {
+    const menu = document.getElementById('tmenu'); if (!menu) return;
+    const tabs = menu.querySelector('.mtabs'); if (!tabs.querySelector('[data-t="hyper"]')) {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.t = 'hyper'; b.textContent = 'Hyper'; tabs.appendChild(b);
+      const pane = document.createElement('div'); pane.className = 'mpane'; pane.dataset.p = 'hyper'; pane.hidden = true; pane.id = 'hyperPane'; menu.appendChild(pane);
+    }
+    const pane = document.getElementById('hyperPane'); pane.style.cssText = 'max-height:62vh;overflow:auto;-webkit-overflow-scrolling:touch';
+    const order = items.slice().sort((a, b) => ((HYPER_COST[a.id] || {}).ms || 0) - ((HYPER_COST[b.id] || {}).ms || 0));
+    pane.innerHTML = '<div class="hy-top"><b id="hyFps">-- fps</b><span> hyper-real switches, cheapest first</span></div>' +
+      '<div class="hy-row"><button type="button" data-a="high">High</button><button type="button" data-a="std">Standard</button><button type="button" data-a="on">All on</button><button type="button" data-a="off">All off</button></div>' +
+      order.map(i => { const c = HYPER_COST[i.id]; return '<label class="hy-it"><input type="checkbox" data-id="' + i.id + '"><span>' + i.label + '</span><em>' + (c ? (c.pct >= 0.5 ? '+' + c.pct.toFixed(1) + '%' : '<1%') : '') + '</em></label>'; }).join('');
+    const sync = () => pane.querySelectorAll('input[data-id]').forEach(x => { x.checked = !!flags[x.dataset.id]; });
+    pane.onchange = e => { const x = e.target.closest('input[data-id]'); if (x) api.set(x.dataset.id, x.checked); };
+    pane.onclick = e => { const b = e.target.closest('button[data-a]'); if (!b) return; const a = b.dataset.a; if (a === 'high') api.preset('high'); else if (a === 'std') api.preset('std'); else api.setAll(a === 'on'); sync(); };
+    api.onChange = sync;
+    const fpsEl = document.getElementById('hyFps'); setInterval(() => { if (!menu.hidden) fpsEl.textContent = Math.round(farm.viewer.engine.getFps()) + ' fps'; }, 500);
+  })();
+
+  /* ---------- defaults ---------- */
+  /* The one-time work of the material upgrades (textures, baked AO) runs behind the loading spinner. */
+  const spin = document.getElementById('tload'), t0 = performance.now();
+  if (spin) { spin.style.zIndex = window.__landingOpen ? '100001' : ''; spin.style.display = 'flex'; }       // wheel above the landing page on first load
+  const init = () => { try { items.forEach(i => api.set(i.id, i.def)); } finally { const wait = Math.max(0, 700 - (performance.now() - t0)); setTimeout(() => { if (spin) { spin.style.display = 'none'; spin.style.zIndex = ''; } api.ready = true; }, wait); } };
+  requestAnimationFrame(() => setTimeout(init, 30));
+  return api;
+}
+
+/* ======================================================================
+   HYPER-REAL MATERIALS: eight switchable material upgrades (all one-time work, nothing per frame).
+   createHyperMaterials(farm) -> { mtune, bakedao, wear, micro, envlight, specaa, leafwater, decals }   (each is fn(on))
+   Sections: 1 helpers · 2 material tuning · 3 baked vertex AO · 4 detail map (wear + micro normal) · 5 interior-light environment ·
+             6 specular anti-aliasing · 7 leaf and water · 8 decals
+   ====================================================================== */
+
+function createHyperMaterials(farm) {
+  const sc = farm.viewer.scene, root = farm.container.root, S = CONTAINER_SPEC, out = {};
+
+  /* ---------- 1. helpers ---------- */
+  const pbrs = () => sc.materials.filter(m => m.getClassName() === 'PBRMaterial');
+  const get = n => sc.getMaterialByName(n);
+  const saved = new Map();                                              // material -> original values, so every switch can restore the scene exactly
+  const keep = (m, props) => { if (!saved.has(m)) saved.set(m, {}); const s = saved.get(m); props.forEach(p => { if (!(p in s)) s[p] = m[p]; }); };
+
+  /* ---------- 2. material tuning (zero cost): better roughness/metal values and clear coat on painted plastics ---------- */
+  const TUNE = {
+    paintFlat: { roughness: 0.42 }, paint: { roughness: 0.45 }, paintEnd: { roughness: 0.45 },
+    black: { roughness: 0.34, coat: 0.25 }, aluminum: { roughness: 0.2 }, pvcGray: { roughness: 0.3, coat: 0.15 },
+    robDark: { metallic: 0.7, roughness: 0.34 }, robLens: { coat: 1 }, screen: { roughness: 0.04 }, ledDiffuser: { roughness: 0.25 },
+    yellow: { coat: 0.35 }, red: { coat: 0.35 }, blue: { coat: 0.35 }, green: { coat: 0.35 }, orange: { coat: 0.35 }, robOrange: { coat: 0.5 }
+  };
+  out.mtune = on => Object.keys(TUNE).forEach(n => {
+    const m = get(n); if (!m || m.getClassName() !== 'PBRMaterial') return; const t = TUNE[n];
+    keep(m, ['roughness', 'metallic']); const s = saved.get(m);
+    if (t.roughness !== undefined) m.roughness = on ? t.roughness : s.roughness;
+    if (t.metallic !== undefined) m.metallic = on ? t.metallic : s.metallic;
+    if (t.coat !== undefined) { m.clearCoat.isEnabled = on; if (on) { m.clearCoat.intensity = t.coat; m.clearCoat.roughness = 0.12; } }
+  });
+
+  /* ---------- 3. baked ambient occlusion in vertex colors (zero cost at runtime) ---------- */
+  const aoMeshes = [];
+  const bakeAO = () => {
+    const hl = S.innerHalfLength, hw = S.innerHalfWidth, ceil = S.ceilingY;
+    root.getChildMeshes().forEach(m => {
+      if (!(m instanceof B.Mesh) || /^(hx|ledBeam|shadow|aoWall)/.test(m.name) || !m.material || m.material.alpha < 1 || m.getVerticesData(B.VertexBuffer.ColorKind) || m.getTotalVertices() < 8) return;
+      const pos = m.getVerticesData(B.VertexBuffer.PositionKind), nor = m.getVerticesData(B.VertexBuffer.NormalKind); if (!pos || !nor) return;
+      m.computeWorldMatrix(true); const wm = m.getWorldMatrix(), col = new Float32Array(pos.length / 3 * 4), p = V3(0, 0, 0), n = V3(0, 0, 0);
+      for (let i = 0; i < pos.length / 3; i++) {
+        B.Vector3.TransformCoordinatesFromFloatsToRef(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2], wm, p); B.Vector3.TransformNormalFromFloatsToRef(nor[i * 3], nor[i * 3 + 1], nor[i * 3 + 2], wm, n);
+        let ao = 1; const y = p.y, dw = Math.min(hl - Math.abs(p.x), hw - Math.abs(p.z)), inside = Math.abs(p.x) < hl + 0.05 && Math.abs(p.z) < hw + 0.05;
+        if (Math.abs(n.y) < 0.7) ao *= 1 - 0.38 * Math.exp(-Math.max(0, y) / 0.2);                                  // vertical faces: darker where they meet the floor
+        else if (n.y > 0.7 && y < 0.06 && inside) ao *= 1 - 0.34 * Math.exp(-Math.max(0, dw) / 0.45);               // floor: darker toward the walls
+        if (inside && y > ceil - 0.5) ao *= 1 - 0.22 * Math.exp(-(ceil - y) / 0.2);                                   // wall/ceiling junction
+        ao = Math.max(0.5, ao); col[i * 4] = col[i * 4 + 1] = col[i * 4 + 2] = ao; col[i * 4 + 3] = 1;
+      }
+      m.setVerticesData(B.VertexBuffer.ColorKind, col); m.useVertexColors = false; aoMeshes.push(m);
+    });
+  };
+  out.bakedao = on => { if (on && !aoMeshes.length) bakeAO(); aoMeshes.forEach(m => { m.useVertexColors = on; }); };
+
+  /* ---------- 4. detail map: one tiling texture gives wear (albedo + roughness) and a micro normal (desktop only) ---------- */
+  const DETAIL = ['galvanized', 'steel', 'darkSteel', 'aluminum', 'robWhite', 'robOrange', 'robDark', 'robAlu', 'black', 'pvc', 'pvcGray', 'rubber'];                                  // small parts only: big box faces would stretch the tile
+  let detailTex = null, wearOn = false, microOn = false;
+  const makeDetail = () => {
+    const N = 512, data = new Uint8Array(N * N * 4), grain = createFbm(5, 64, 64, 3), blot = createFbm(9, 4, 4, 4), streak = createFbm(13, 3, 90, 2), rnd = createRandom(77);
+    const h = new Float32Array(N * N), dirt = new Float32Array(N * N), rough = new Float32Array(N * N);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const u = x / N, v = y / N, i = y * N + x, s = streak(u, v);
+      h[i] = 0.5 * grain(u, v) + 0.5 * s; dirt[i] = 0.5 + 0.3 * (blot(u, v) - 0.5) - 0.2 * Math.max(0, s - 0.62); rough[i] = 0.5 + 0.35 * (blot(u + 0.3, v) - 0.5) + 0.2 * (grain(u, v) - 0.5);
+    }
+    for (let k = 0; k < 90; k++) {                                         // scratches: thin bright lines, lighter and shinier than the surface
+      let x = rnd() * N, y = rnd() * N; const a = rnd() * 6.2832, len = 20 + rnd() * 70, dx = Math.cos(a), dy = Math.sin(a);
+      for (let t = 0; t < len; t++) { const px = Math.floor(x + dx * t + N) % N, py = Math.floor(y + dy * t + N) % N, i = py * N + px; dirt[i] += 0.28; rough[i] -= 0.3; h[i] -= 0.15; }
+    }
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const i = y * N + x, gx = h[y * N + (x + 1) % N] - h[y * N + (x + N - 1) % N], gy = h[((y + 1) % N) * N + x] - h[((y + N - 1) % N) * N + x], o = i * 4;
+      data[o] = Math.max(0, Math.min(255, 128 - gx * 600)); data[o + 1] = Math.max(0, Math.min(255, 128 - gy * 600));
+      data[o + 2] = Math.max(0, Math.min(255, dirt[i] * 255)); data[o + 3] = Math.max(0, Math.min(255, rough[i] * 255));
+    }
+    const t = B.RawTexture.CreateRGBATexture(data, N, N, sc, true, false, B.Texture.TRILINEAR_SAMPLINGMODE);
+    t.wrapU = t.wrapV = B.Texture.WRAP_ADDRESSMODE; t.anisotropicFilteringLevel = 4; return t;
+  };
+  const applyDetail = () => {
+    if (LITE) return; const wanted = wearOn || microOn; if (wanted && !detailTex) detailTex = makeDetail();
+    DETAIL.forEach(n => { const m = get(n); if (!m || m.getClassName() !== 'PBRMaterial') return; const d = m.detailMap;
+      d.isEnabled = wanted; if (!wanted) return; d.texture = detailTex; d.texture.uScale = d.texture.vScale = 6;
+      d.diffuseBlendLevel = wearOn ? 0.4 : 0; d.roughnessBlendLevel = wearOn ? 0.5 : 0; d.bumpLevel = microOn ? 0.45 : 0; });
+  };
+  out.wear = on => { wearOn = on; applyDetail(); };
+  out.micro = on => { microOn = on; applyDetail(); };
+
+  /* ---------- 5. environment with the real light layout: ceiling panels and LED strips drawn into the sky, probe refreshed once ---------- */
+  let skyBackup = null;
+  out.envlight = on => {
+    const sky = get('skyMat'), tex = sky && sky.emissiveTexture; if (!tex || !tex.getContext) return; const c = tex.getContext(), s = 512;
+    if (!skyBackup) skyBackup = c.getImageData(0, 0, s, s);
+    if (on) {
+      c.putImageData(skyBackup, 0, 0); c.fillStyle = '#fff6e6'; for (let k = 0; k < 4; k++) c.fillRect(k * 128 + 24, 52, 80, 26);          // ceiling panels
+      c.fillStyle = '#ffb6e0'; for (let k = 0; k < 8; k++) c.fillRect(k * 64 + 28, 150, 7, 80);                                        // LED strips
+    } else c.putImageData(skyBackup, 0, 0);
+    tex.update(); const probe = sc.reflectionProbes && sc.reflectionProbes.find(p => p.name === 'envProbe'); if (probe) probe.refreshRate = B.RenderTargetTexture.REFRESHRATE_RENDER_ONCE;
+  };
+
+  /* ---------- 6. specular anti-aliasing: no shimmer on rails, frames and pipes ---------- */
+  out.specaa = on => pbrs().forEach(m => { m.enableSpecularAntiAliasing = on; });
+
+  /* ---------- 7. leaf (wax sheen) and water (glossy skin, deeper tint) ---------- */
+  out.leafwater = on => {
+    const leaf = get('leaf'), water = get('water');
+    if (leaf && leaf.getClassName() === 'PBRMaterial') { leaf.sheen.isEnabled = on; if (on) { leaf.sheen.intensity = 0.3; leaf.sheen.color = C3('#d8f0c0'); } leaf.clearCoat.isEnabled = on; if (on) { leaf.clearCoat.intensity = 0.15; leaf.clearCoat.roughness = 0.35; } }
+    if (water) { keep(water, ['emissiveIntensity']); water.clearCoat.isEnabled = on; if (on) { water.clearCoat.intensity = 0.8; water.clearCoat.roughness = 0.02; } water.emissiveIntensity = on ? 1.2 : saved.get(water).emissiveIntensity; }
+  };
+
+  /* ---------- 8. decals: channel labels and a warning plate on the control cabinet ---------- */
+  const decals = [];
+  const label = (text, w, h, bg, fg) => {
+    const t = createCanvasTexture(sc, 256, (c, s) => { c.fillStyle = bg; c.fillRect(0, 0, s, s); c.strokeStyle = fg; c.lineWidth = 8; c.strokeRect(6, 6, s - 12, s - 12); c.fillStyle = fg; c.font = 'bold 72px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, s / 2, s / 2 + 4); });
+    const m = createPBR(sc, 'hxDecal', { color: '#ffffff', roughness: 0.55, albedoTexture: t }); m.zOffset = -2;
+    const p = B.MeshBuilder.CreatePlane('hxDecal', { width: w, height: h }, sc); p.material = m; p.isPickable = false; return p;
+  };
+  const buildDecals = () => {
+    (farm.container.anchors.channels || []).forEach(ch => {
+      const side = ch.root.position.z > 0 ? -1 : 1, p = label('CH ' + ch.id, 0.14, 0.05, '#f4f7f5', '#1d6b4a');
+      p.parent = ch.root; p.position.set(-1.2, 0.045, side * 0.131); p.rotation.y = side > 0 ? Math.PI : 0; decals.push(p);
+    });
+    const cab = farm.container.anchors.cabinet;
+    if (cab) { const p = label('24 V', 0.26, 0.07, '#f2c230', '#1a1a1a'); p.parent = cab; p.position.set(-0.1415, 0.4, 0); p.rotation.y = Math.PI / 2; decals.push(p); }
+  };
+  out.decals = on => { if (on && !decals.length) buildDecals(); decals.forEach(p => p.setEnabled(on)); };
+
+  return out;
 }
 
 /* ======================= RESEARCH PAGE: summary of the best-practice research behind the workflows =======================
@@ -3885,9 +4542,21 @@ const RES_SOURCES = [
   ['Agronomy 10(5):830: cut-and-come-again harvest in basil', 'https://publicatt.unicatt.it/retrieve/e309db6e-0f7b-0599-e053-3705fe0a55db/agronomy-10-00830.pdf'],
   ['Rise Gardens (vendor blog): herbs, outer-leaf harvest every 7-10 days', 'https://risegardens.com/blogs/communitygarden/best-herbs-to-grow-indoors-hydroponically-year-round'],
   ['St. Olaf hydroponic fact sheet: maintenance every 3 days (stir, check EC and pH, inspect)', 'https://pages.stolaf.edu/cis-aschoff/wp-content/uploads/sites/1470/2021/05/Hydroponics-FACT-SHEET.pdf'],
+  ['U. Arizona: hydroponic tomato greenhouse systems (day 21-26 C, night 16-18.5 C)', 'https://cales.arizona.edu/hydroponictomatoes/system.htm'],
+  ['U. Tennessee W017: tomato greenhouse environment (heat damage above 85-90 F)', 'https://utia.tennessee.edu/publications/wp-content/uploads/sites/269/2023/10/W017.pdf'],
+  ['Ohio State CEBPI: strawberry environment (day 20-24 C, night 10-12 C)', 'https://ohceac.osu.edu/CEBPI-Environment'],
+  ['Horticulturae 11(11):1383: strawberry nutrient solution at 20 C', 'https://www.mdpi.com/2311-7524/11/11/1383/htm'],
+  ['Colorado State: hobby greenhouse (cucumber 75-80 F day, spinach 45-50 F)', 'https://extension.colostate.edu/resource/growing-vegetables-in-a-hobby-greenhouse/'],
+  ['Hydroponics handbook chapter: cool-season vs warm-season air temperatures', 'https://www.taylorfrancis.com/books/9780429156458/chapters/10.1201/b18069-22'],
+  ['Virginia Tech SPES-462: tomato 80/60 F vs lettuce 70/60 F (day/night)', 'https://aaec.vt.edu/content/dam/pubs_ext_vt_edu/spes/spes-462/SPES-462.pdf'],
+  ['Cornell CEA (GPN 2016): hydroponic leafy greens, seedling stage 75/66 F', 'https://cea.cals.cornell.edu/files/2019/06/GPNOctober2016_LeafyGreens.pdf'],
+  ['Purdue CEA: heated solution under cool air, best lettuce growth at 71.5 F solution', 'https://www.purdue.edu/hla/sites/cea/article/growing-hydroponic-lettuce-using-heated-nutrient-solution-under-cooler-air-temperature/'],
+  ['Univ. of Missouri G6984: dissolved oxygen above 6 ppm in nutrient solutions', 'https://extension.missouri.edu/publications/g6984'],
+  ['Cucumber root-zone temperature study, PMC10940466 (tomato 25 C, cucumber 22 C)', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10940466'],
   ['Amalfitano et al. 2017: pepper in NFT, best EC 3.8-4.1 mS/cm', 'https://doaj.org/article/3c6c7b815d9145488c861523d77e9c0c']
 ];
 const RES_FINDINGS = [
+  ['Temperature differs by crop group', 'Cool-season greens prefer about 13 C nights and 15.5-18 C days, tomato 21-26 C by day, strawberry 10-12 C nights (Handbook, Arizona, Ohio State). Warm nutrient solution holds less oxygen while roots breathe faster; keep dissolved oxygen above 6 ppm (Missouri).'],
   ['pH window', 'Most nutrients stay available at pH 5.5-6.5 (OSU). Strawberry and basil are held tighter, at 5.5-6.0 (Arizona, Oklahoma State).'],
   ['EC differs a lot by crop', 'Strawberry solutions run at about EC 1.0, tomato at about 2.4 (OSU). Basil sits at 1.0-1.6, tomato at 2.0-4.0 (Oklahoma State). A single EC target does not fit all crops.'],
   ['Fixed-EC dosing is blunt', 'Topping up to a constant EC can deplete nitrogen over time (UF/IFAS). Tomato solutions are changed in stages by truss number (OSU).'],
@@ -3896,7 +4565,15 @@ const RES_FINDINGS = [
   ['Vine crops are pruned, not just picked', 'Tomato: remove suckers and lower leaves, and top the plants 2-4 weeks before the end of the cycle (Arizona CEAC). Pepper has no side shoots, so it is pinched and yellow leaves are removed. Cucumber: high-wire drop-and-lean gives steadier weekly yield than umbrella training (Penn State).'],
   ['Herbs: cut and regrow', 'Basil is widely harvested cut-and-come-again (Agronomy 2020). A vendor guide suggests outer leaves every 7-10 days.']
 ];
+const RES_TEMP = [   // group, crops, day C, night C, root zone / solution, note
+  ['Leafy greens (cool season)', 'Arugula, kale, spinach, bok choy, chard', '15.5-18', 'about 13', 'about 22 (lettuce study)', 'Handbook: night 55 F, day 60-65 F for cool-season crops. Spinach alone: best quality at 7-10 C (Colorado State). Bok choy and chard have no direct source here; grouped with leafy greens.'],
+  ['Herbs', 'Basil, mint, chives, parsley, cilantro', 'wide range', 'wide range', '-', 'Handbook: herbs tolerate a wider range. Basil growth rate rose with temperature in a four-cultivar study; no single optimum is given.'],
+  ['Tomato', 'Cherry tomato', '21-26', '16-18.5', 'about 25', 'Above 29-32 C: growth inhibition and fruit abortion (Tennessee).'],
+  ['Strawberry', 'Strawberry', '20-24', '10-12', '17-20', '24 h mean about 18 C. Night above 16-18 C raises acidity (Ohio State).'],
+  ['Cucumber', 'Cucumber', '24-27', 'at least 10', 'about 22', 'Avoid swings above 11 C (Colorado State). Fastest growth near 27 C.'],
+  ['Pepper', 'Bell pepper', 'about 24', 'about 18', '-', 'Handbook: warm-season crops (tomato, pepper, cucumber, eggplant) 65 F night, 75 F day.']];
 const RES_MODEL = [
+  ['Air temperature', 'n', 'Not modeled. Container temperature is shown as a value but does not change plant growth or health yet.'],
   ['Per-crop EC range', 'y', 'Each crop has its own EC range; dosing triggers when it leaves it.'],
   ['Per-crop pH range', 'y', 'Basil and strawberry 5.5-6.0, all others 5.5-6.5.'],
   ['Check every 3 days', 'y', 'The inspect task now runs every 3 days (was every 14).'],
@@ -3923,6 +4600,25 @@ function resLife(ids) {                                   // harvest window per 
     s += `<text x="${L - 8}" y="${y + 11}" font-size="11.5" text-anchor="end" fill="currentColor">${S.name}</text><rect x="${x(0)}" y="${y + 4}" width="${x(l.ripeStart) - x(0)}" height="6" rx="3" fill="#8fb98f"/><rect x="${x(l.ripeStart)}" y="${y}" width="${Math.max(4, x(l.ripeStart + l.ripeSpan) - x(l.ripeStart))}" height="14" rx="4" fill="#3e8e4a"/><text x="${x(l.ripeStart + l.ripeSpan) + 5}" y="${y + 11}" font-size="10.5" fill="currentColor" opacity=".75">day ${l.ripeStart}</text>`; });
   return s + `<text x="${W - 10}" y="${H - 8}" font-size="11" text-anchor="end" fill="currentColor" opacity=".6">days after sowing (light: growing, dark: harvest window)</text></svg>`;
 }
+
+/* ---------- robots section: every number is read from the model's own spec, so it always matches the simulation ---------- */
+const RES_ROBOTS = [
+  ['grip', 'Rail-mounted arm + gripper', 'Column on the floor rail, lift, then a 4-joint arm (yaw, shoulder, elbow, wrist) with a two-finger gripper.', 'Pulled leafy greens when you want a floor-rail arm instead of the gantry.'],
+  ['cutter', 'Rail-mounted arm + cutter', 'Same arm with a blade tool that snips stems.', 'Cut-and-regrow herbs, cucumber, pepper.'],
+  ['soft', 'Rail-mounted arm + soft gripper', 'Same arm with soft fingers and a pollination brush.', 'Delicate fruit.'],
+  ['tall', 'Tall-column arm', 'Same arm on a 2.1 m column, so it reaches the upper vine.', 'Tall vine crops.'],
+  ['gantry', 'Overhead gantry', 'Ceiling rail (x), telescoping mast (height), slide across the aisle (z), vertical tool. Nothing on the floor.', 'Bok choy and other cup-base rosettes pulled from above; the aisle stays clear.'],
+  ['amr', 'Mobile manipulator (AMR + SCARA)', 'Wheeled base on the floor, lift column, two vertical-axis joints (yaw, elbow) and a cutter; carries its own basket.', 'Cherry tomato: tall plants need vertical lift and reach around pots.'],
+  ['delta', 'Delta robot', 'Ceiling trolley, telescoping column, three parallel arms moving a light tool plate (lx, lz, dy).', 'Strawberry: fast, light, precise motion for pollinating and picking berries.']
+];
+function resRobots() {
+  const f = (v, d) => v == null ? '-' : v.toFixed(d), rng = a => a ? f(a[0], 2) + ' to ' + f(a[1], 2) : '-';
+  const rows = RES_ROBOTS.map(r => { const V = ROBOT_VARIANTS[r[0]], L = V.limits || {}, S = V.speeds || {};
+    const crops = CROP_ORDER.filter(c => (FARMS[c].robot) === r[0]).map(c => CROPS[c].name);
+    return `<tr><td><b>${r[1]}</b><br><span class="mute">${V.tool} tool${V.kind ? '' : ', floor rail'}</span></td><td>${r[2]}</td><td>${V.hMin} to ${V.hMax} m</td><td>${f(S.x, 1)} m/s</td><td>${r[3]}<br><span class="mute">Default for: ${crops.length ? crops.join(', ') : 'none (choose it in the Robot menu)'}</span></td></tr>`; }).join('');
+  return `<table><tr><th>Robot</th><th>Structure</th><th>Tool height</th><th>Travel speed</th><th>Best use</th></tr>${rows}</table>
+  <p class="mute">Heights, speeds and default crops are read from the simulation's own robot specs. They describe the model, not a specific commercial product. Pick a robot in the Robot menu at the top to run any of them on the current crop.</p>`;
+}
 function buildResearch() {
   const ids = CROP_ORDER, esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const ec = ids.map(i => [CROPS[i].name, CROPS[i].ec[0], CROPS[i].ec[1]]), ph = ids.map(i => [CROPS[i].name, ...(CROPS[i].ph || [5.5, 6.5])]);
@@ -3934,9 +4630,13 @@ function buildResearch() {
   <h2>Key findings</h2>${RES_FINDINGS.map(f => `<div class="card"><b>${f[0]}</b><p style="margin:2px 0 0">${f[1]}</p></div>`).join('')}
   <h2>EC range per crop (mS/cm)</h2><div class="card">${resBar(ec, 0, 4, 'mS/cm', '#1b6fa8')}</div>
   <h2>pH range per crop</h2><div class="card">${resBar(ph, 5, 7, 'pH', '#b8892a')}</div>
+  <h2>Air temperature, day (C)</h2><div class="card">${resBar([['Cool greens', 15.5, 18], ['Spinach', 7, 10], ['Strawberry', 20, 24], ['Tomato', 21, 26], ['Cucumber', 24, 27], ['Pepper', 23.5, 24.5]], 5, 30, 'C', '#c25b3a')}<p class="mute">Spinach: best-quality range in a cool hobby greenhouse. Pepper: single handbook value of 24 C, drawn as a thin bar.</p></div>
+  <h2>Air temperature, night (C)</h2><div class="card">${resBar([['Cool greens', 12.5, 13.5], ['Strawberry', 10, 12], ['Tomato', 16, 18.5], ['Cucumber', 10, 14], ['Pepper', 17.5, 18.5]], 5, 22, 'C', '#4a6fa5')}<p class="mute">Cool greens and pepper: single values of about 13 C and 18 C. Cucumber: 10 C is the minimum night, the bar to 14 C is only for visibility.</p></div>
+  <h2>Temperature by crop group</h2><div class="card tw"><table><tr><th>Group and crops</th><th>Day C</th><th>Night C</th><th>Root zone C</th></tr>${RES_TEMP.map(t => '<tr><td><b>' + t[0] + '</b><br><span class="mute">' + t[1] + '</span></td><td>' + t[2] + '</td><td>' + t[3] + '</td><td>' + t[4] + '</td></tr><tr><td colspan="4" class="mute">' + t[5] + '</td></tr>').join('')}</table></div>
   <h2>Time to harvest</h2><div class="card">${resLife(ids)}<p class="mute">Day counts come from each crop's spec (source notes in the code); they are typical values, not guarantees.</p></div>
   <h2>Per-crop summary</h2><div class="card tw"><table><tr><th>Crop</th><th>Harvest</th><th>Window</th><th>EC</th><th>pH</th><th>Care</th><th></th></tr>${rows}</table></div>
   <h2>What the simulation does with it</h2><div class="card tw"><table>${RES_MODEL.map(m => `<tr><td><span class="tag ${m[1]}">${m[1] === 'y' ? 'Modeled' : 'Not modeled'}</span></td><td><b>${m[0]}</b></td><td>${m[2]}</td></tr>`).join('')}</table></div>
+  <h2>Robots</h2><div class="card tw">${resRobots()}</div>
   <h2>Sources</h2><div class="card"><ol>${RES_SOURCES.map(s => `<li><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('')}</ol></div></div>`;
   $('resX').onclick = () => { $('res').hidden = true; };
   $('res').querySelectorAll('[data-crop]').forEach(b => b.onclick = () => { $('res').hidden = true; $('cropSel').value = b.dataset.crop; loadCrop(b.dataset.crop); window.scrollTo(0, 0); });
@@ -3950,21 +4650,30 @@ function openResearch() { $('tmenu').hidden = true; if (!$('res').dataset.built)
 function createRobotLab(farm, ops) {
   const host = $('robotLab'), robot = farm.robot, spec = farm.robotSpec, seq = farm.sequencer, S = CONTAINER_SPEC;
   const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
-  const J = [   // key, label, lo, hi, format
+  const J = robot.jointDefs ? robot.jointDefs.map(j => j.slice(0, 5)) : [   // key, label, lo, hi, format (other robot models bring their own list)
     ['x', 'Rail x', S.railFromX, S.railToX, v => v.toFixed(2) + ' m'], ['h', 'Lift h', spec.hMin, spec.hMax, v => v.toFixed(2) + ' m'],
     ['yaw', 'Yaw', ...spec.limits.yaw, v => deg(v).toFixed(0) + '°'], ['shoulder', 'Shoulder', ...spec.limits.shoulder, v => deg(v).toFixed(0) + '°'],
     ['elbow', 'Elbow', ...spec.limits.elbow, v => deg(v).toFixed(0) + '°'], ['wrist', 'Wrist', ...spec.limits.wrist, v => deg(v).toFixed(0) + '°'],
     ['roll', 'Roll', ...spec.limits.roll, v => deg(v).toFixed(0) + '°'], ['grip', 'Gripper', ...spec.limits.grip, v => (v * 2000).toFixed(0) + ' mm']];
   host.innerHTML = `<div class="rl">
-    <section class="card"><h2>Arm, side view</h2><svg id="rlSide" viewBox="0 0 320 230" role="img" aria-label="Arm side view"></svg><p class="mute" id="rlTcp"></p></section>
+    <section class="card"><h2>${robot.kind ? 'Cross-section (aisle view)' : 'Arm, side view'}</h2><svg id="rlSide" viewBox="0 0 320 230" role="img" aria-label="Arm side view"></svg><p class="mute" id="rlTcp"></p></section>
     <section class="card"><h2>Joints</h2><div id="rlJ">${J.map(j => `<div class="jr"><span>${j[1]}</span><div class="jb"><i id="rj_${j[0]}"></i><u id="rg_${j[0]}"></u></div><span id="rv_${j[0]}"></span></div>`).join('')}</div><p class="mute">Bar: position within the joint limits. Orange tick: commanded goal.</p></section>
     <section class="card"><h2>Motion plan</h2><p class="mute" id="rlTask" style="margin:0 0 4px"></p><ol id="rlPlan"></ol></section>
     <section class="card"><h2>Robot KPIs</h2><div class="kv" id="rlK"></div><table id="rlT" style="margin-top:8px"></table></section></div>`;
-  const side = $('rlSide'), reach = spec.L1 + spec.L2 + spec.Lt;
+  const side = $('rlSide'), reach = (spec.L1 || 0) + (spec.L2 || 0) + spec.Lt;
   const U = { busy: 0, total: 0, dist: 0, lastX: robot.q.x, trail: [], dur: {}, cur: null, curT: 0, planOf: null };
   const stepName = (s, i) => s.label || ({ ik: 'Reach', grip: s.value > (spec.gripClosed + spec.gripOpen) / 2 ? 'Open gripper' : 'Close gripper', home: 'Return home', wait: 'Wait ' + (s.seconds || 0).toFixed(1) + ' s', call: 'Act', attach: 'Pick up', detach: 'Release', drop: 'Drop' }[s.type] || s.type);
   let acc = 0;
+  function drawCross() {                                           // other robot models: container cross-section (z across, y up) with the robot drawn as polylines
+    const sc = 80, ox = 160, oy = 215, P = (z, y) => [ox + z * sc, oy - y * sc], lines = robot.crossSection(), tcp = robot.tcpWorld(), pt = P(tcp.z, tcp.y);
+    const poly = l => '<polyline points="' + l.map(p => P(p[0], p[1]).join(',')).join(' ') + '" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>';
+    const rows = CONTAINER_SPEC.rowZs.map(z => '<rect x="' + (P(z - 0.13, 0)[0]) + '" y="' + P(0, CONTAINER_SPEC.channelTopY)[1] + '" width="' + 0.26 * sc + '" height="' + 0.09 * sc + '" fill="var(--acc)" opacity=".5"/><rect x="' + (P(z - 0.15, 0)[0]) + '" y="' + P(0, CONTAINER_SPEC.ledY)[1] + '" width="' + 0.3 * sc + '" height="6" fill="var(--warn)" opacity=".6"/>').join('');
+    side.innerHTML = '<rect x="' + P(-CONTAINER_SPEC.innerHalfWidth, 0)[0] + '" y="' + P(0, CONTAINER_SPEC.ceilingY)[1] + '" width="' + 2 * CONTAINER_SPEC.innerHalfWidth * sc + '" height="' + CONTAINER_SPEC.ceilingY * sc + '" fill="none" stroke="currentColor" opacity=".35"/>' + rows + lines.map(poly).join('') +
+      '<circle cx="' + pt[0] + '" cy="' + pt[1] + '" r="5" fill="var(--warn)" stroke="currentColor"/><text x="310" y="12" font-size="9.5" text-anchor="end" fill="currentColor" opacity=".7">' + robot.kind + ' robot · view along the aisle</text>';
+    $('rlTcp').textContent = 'Tool point  x ' + tcp.x.toFixed(2) + '  y ' + tcp.y.toFixed(2) + '  z ' + tcp.z.toFixed(2) + ' m · ' + (robot.getHeld() ? 'holding an item' : 'tool empty');
+  }
   function drawSide() {
+    if (robot.crossSection) return drawCross();
     const q = robot.q, a2 = q.shoulder, a3 = a2 + q.elbow, a4 = a3 + q.wrist, sc = 95, ox = 70, oy = 170;
     const P = (r, y) => [ox + r * sc, oy - y * sc];
     const e = [spec.L1 * Math.cos(a2), spec.L1 * Math.sin(a2)], w = [e[0] + spec.L2 * Math.cos(a3), e[1] + spec.L2 * Math.sin(a3)], t = [w[0] + spec.Lt * Math.cos(a4), w[1] + spec.Lt * Math.sin(a4)];
@@ -4012,7 +4721,8 @@ function createRobotLab(farm, ops) {
     const rows = Object.entries(U.dur).sort((a, b) => b[1].n - a[1].n).map(([t, d]) => `<tr><td>${HARVEST_VERB[t] || t}</td><td>${d.n}</td><td>${(d.sum / d.n).toFixed(1)} s</td></tr>`).join('');
     $('rlT').innerHTML = '<tr><th>Task type</th><th>Done</th><th>Mean time</th></tr>' + (rows || '<tr><td colspan="3" class="mute">Waiting for the first completed task.</td></tr>');
   }
-  farm.viewer.onFrame(dt => { track(dt); acc += dt; if (acc < 0.12) return; acc = 0; drawSide(); drawJoints(); drawPlan(); drawK(); });
+  farm.viewer.onFrame(dt => { if (ops.hold) return;   /* nothing moves while a tour popup is open */
+    track(dt); acc += dt; if (acc < 0.12) return; acc = 0; drawSide(); drawJoints(); drawPlan(); drawK(); });
   return { dispose() { host.innerHTML = ''; } };
 }
 
@@ -4028,7 +4738,11 @@ const SELECT_GROUPS = [
   ['Fruiting · pick', ['strawberry', 'cherrytomato', 'cucumber', 'pepper']]
 ];
 const LAYOUT_TEXT = { nft: 'NFT channels on racks', gutter: 'elevated white gutters', buckets: 'Dutch buckets with an overhead string line' };
-const TOOL_TEXT = { grip: 'two-finger gripper', cutter: 'cutter', soft: 'soft gripper with a pollination brush', tall: 'cutter on a tall lift column' };
+const TOOL_TEXT = { grip: 'two-finger gripper', cutter: 'cutter', soft: 'soft gripper with a pollination brush', tall: 'cutter on a tall lift column', gantry: 'gripper on an overhead gantry', amr: 'cutter on a SCARA arm on a wheeled base', delta: 'soft gripper on a delta robot' };
+/* robot selector: Auto = the crop's default robot; the label marks the crops each model is recommended for */
+const ROBOT_CHOICES = [['auto', 'Auto (crop default)'], ['grip', 'Arm + gripper'], ['cutter', 'Arm + cutter'], ['soft', 'Arm + soft gripper'], ['tall', 'Tall-column arm'], ['gantry', 'Overhead gantry'], ['amr', 'Mobile SCARA'], ['delta', 'Delta robot']];
+const robSel = $('robSel');
+if (robSel) { ROBOT_CHOICES.forEach(([k, l]) => { const o = document.createElement('option'); o.value = k; o.textContent = l; robSel.appendChild(o); }); }
 const cropSel = $('cropSel');
 SELECT_GROUPS.forEach(([label, ids]) => {
   const g = document.createElement('optgroup'); g.label = label;
@@ -4037,28 +4751,57 @@ SELECT_GROUPS.forEach(([label, ids]) => {
 });
 const setHold = v => { app.hold = v; if (app.ops) { app.ops.hold = v; app.ops.onChange(false); } };
 
+/* ---------- 1b. compact menus: buttons "Crops" / "Robots" open a list with the current choice highlighted (the native selects stay as the data source) ---------- */
+(function () {
+  const pop = document.createElement('div'); pop.id = 'selPop'; pop.hidden = true; document.body.appendChild(pop);
+  let openFor = null;
+  const close = () => { pop.hidden = true; openFor = null; };
+  function mk(sel, label) {
+    if (!sel) return;
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'selBtn'; btn.textContent = label + ' \u25BE';
+    sel.style.display = 'none'; sel.parentNode.insertBefore(btn, sel);
+    btn.onclick = e => {
+      e.stopPropagation(); if (openFor === sel) return close();
+      openFor = sel; pop.innerHTML = '';
+      [...sel.children].forEach(ch => {
+        const add = o => { const d = document.createElement('div'); d.className = 'selOpt' + (o.value === sel.value ? ' on' : ''); d.textContent = o.textContent; d.onclick = ev => { ev.stopPropagation(); close(); if (o.value !== sel.value) { sel.value = o.value; sel.dispatchEvent(new Event('change')); } }; pop.appendChild(d); };
+        if (ch.tagName === 'OPTGROUP') { const g = document.createElement('div'); g.className = 'selGrp'; g.textContent = ch.label; pop.appendChild(g); [...ch.children].forEach(add); } else add(ch);
+      });
+      const r = btn.getBoundingClientRect(); pop.style.top = r.bottom + 6 + 'px'; pop.style.left = Math.max(6, Math.min(r.left, innerWidth - 246)) + 'px'; pop.hidden = false;
+      const on = pop.querySelector('.on'); if (on) pop.scrollTop = on.offsetTop - 60;
+    };
+  }
+  mk($('cropSel'), 'Crops'); mk($('robSel'), 'Robots');
+  document.addEventListener('click', close);
+})();
+
 /* ---------- 2. crop switching ---------- */
-function loadCrop(id) {
+function loadCrop(id, robotKey) {
   hidePop(); gOn = liveOn = false;
   const busy = $('busy'); busy.hidden = false; cropSel.value = id;
+  if (robotKey && !ROBOT_VARIANTS[robotKey]) robotKey = null;
+  app.robotKey = robotKey || null; if (robSel) robSel.value = app.robotKey || 'auto';
   requestAnimationFrame(() => setTimeout(() => {                    // let the "loading" label paint before the synchronous scene build
     if (app.ui) app.ui.dispose(); if (app.farm) app.farm.dispose();
     app.cropId = id;
-    const farm = createFarmScene(id, $('three')), ops = createOps(farm), ui = createDashboard(farm, ops);
+    const farm = createFarmScene(id, $('three'), app.robotKey), ops = createOps(farm), ui = createDashboard(farm, ops);
+    const hyper = (typeof createHyper === 'function') ? createHyper(farm, ops) : null; app.hyper = hyper;
     const base = ops.onChange; ops.onChange = tick => { base(); if (tick) liveCheck(); };
     Object.assign(app, { farm, ops, ui }); ops.hold = app.hold;
-    if (window.ROBOT_MODE) { ui.setCams(true); ui.setDepth(true); }     // robot build: cameras shown, depth by default
+    if (window.ROBOT_MODE) { ui.setCams(true); ui.setDepth(true); farm.interior(); }     // robot build: cameras shown, depth by default
+    document.querySelectorAll('details').forEach(d => { d.open = false; });     // every panel starts collapsed (scene panel groups included)
     if (app.lab) app.lab.dispose(); app.lab = window.ROBOT_MODE ? createRobotLab(farm, ops) : null;
-    const F = FARMS[id], S = CROPS[id];
+    const F = { ...FARMS[id], robot: app.robotKey || FARMS[id].robot }, S = CROPS[id];
     document.title = S.name + ' · Container Farm Twin';
     $('cropName').textContent = S.name;
     $('aboutCrop').innerHTML = '<b>' + S.name + '</b>: ' + LAYOUT_TEXT[F.layout] + '; robot tool: ' + TOOL_TEXT[F.robot] + '; harvest by ' + (S.harvest === 'cut' ? 'cutting (regrows in ' + S.regrowDays + ' days)' : S.harvest === 'pull' ? 'pulling the whole plant' : id === 'strawberry' ? 'pollinating flowers and picking berries' : id === 'cherrytomato' ? 'cutting ripe trusses' : 'picking ripe fruit') + '. Timeline source: ' + S.src + '.';
-    try { history.replaceState(null, '', '?crop=' + id + (/lite=/.test(location.search) ? '&' + location.search.match(/lite=\d/)[0] : '')); } catch (e) { /* preview frames may block history */ }
+    try { history.replaceState(null, '', '?crop=' + id + (app.robotKey ? '&robot=' + app.robotKey : '') + (/lite=/.test(location.search) ? '&' + location.search.match(/lite=\d/)[0] : '')); } catch (e) { /* preview frames may block history */ }
     busy.hidden = true; ui.render();
     if (!app.firstDone) { app.firstDone = true; arm(); }
   }, 30));
 }
-cropSel.onchange = () => loadCrop(cropSel.value);
+cropSel.onchange = () => loadCrop(cropSel.value, app.robotKey);                      // crop and robot are independent: changing the crop keeps the chosen robot (loadCrop reads app.robotKey)
+if (robSel) robSel.onchange = () => loadCrop(app.cropId, robSel.value === 'auto' ? null : robSel.value);
 
 /* ---------- 3. tours ---------- */
 const TOUR = [
@@ -4086,6 +4829,26 @@ const LIVE = [
   ['proc', () => app.ops.outAny(), '#proc', 'A process value needs attention', 'Red means out of range. A dose or refill task is created. EC or pH out of range lowers the health of every growing plant.'],
   ['fail', () => app.ops.tasks.some(t => t.status === 'failed'), '#tourM', 'A task failed', 'Tasks can fail at random. Open the menu and use Retry failed to queue them again.']
 ];
+const tload = document.createElement('div'); tload.id = 'tload'; tload.innerHTML = '<div class="tspin"></div>'; document.body.appendChild(tload);
+const twait = document.createElement('div'); twait.id = 'twait'; twait.innerHTML = '<div class="tspin"></div><span>Live tour: waiting for the next event</span><button type="button" id="twEnd">End tour</button>'; document.body.appendChild(twait);
+const twblock = document.createElement('div'); twblock.id = 'twblock'; document.body.appendChild(twblock);   // transparent blocker: the page cannot be used while waiting
+twait.querySelector('#twEnd').onclick = () => liveEnd(true);
+/* Spinner between steps: shown at once on tap (the step runs after the next paint), hidden when the next popup is drawn. */
+let spinT0 = 0, spinTimer = 0;
+const showSpin = () => { spinT0 = performance.now(); clearTimeout(spinTimer); tload.style.display = 'flex'; tpop.classList.add('busy'); };
+/* The spinner stays (and blocks the page) for at least 800 ms, long enough for the camera views and the tour step to finish settling. */
+const hideSpin = () => { if (tload.style.display !== 'flex') return; clearTimeout(spinTimer); spinTimer = setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => { tload.style.display = 'none'; tpop.classList.remove('busy'); })), Math.max(0, 800 - (performance.now() - spinT0))); };
+const spinOn = () => tload.style.display === 'flex' || twblock.style.display === 'block';
+['touchmove', 'wheel'].forEach(t => addEventListener(t, e => { if (spinOn()) e.preventDefault(); }, { passive: false, capture: true }));   // no scrolling while the spinner shows
+addEventListener('keydown', e => { if (spinOn()) { e.preventDefault(); e.stopPropagation(); } }, true);
+['pointerdown', 'click'].forEach(t => addEventListener(t, e => { if (spinOn() && !(e.target.closest && e.target.closest('#twait'))) { e.preventDefault(); e.stopPropagation(); } }, true));
+let twTimer = 0;
+/* Waiting chip only after the first tour popup (never right after the landing page); its blocker lasts at most 3 s so the page can never stay locked. */
+const syncWait = () => {
+  const on = liveOn && !curSel && liveSeen.size > 0 && !window.__landingOpen; clearTimeout(twTimer);
+  twait.style.display = on ? 'flex' : 'none'; twblock.style.display = on ? 'block' : 'none';
+  if (on) twTimer = setTimeout(() => { twblock.style.display = 'none'; }, 3000);
+};
 const tmask = document.createElement('div'); tmask.id = 'tmask';
 const tspot = document.createElement('div'); tspot.id = 'tspot';
 const tpop = document.createElement('div'); tpop.id = 'tpop'; tpop.setAttribute('role', 'dialog'); tpop.setAttribute('aria-live', 'polite');
@@ -4105,20 +4868,26 @@ function place() {
   tpop.style.top = top + 'px'; tpop.style.left = clampN(r.left, 8, Math.max(8, vw - pw - 8)) + 'px';
 }
 function showPop(sel, title, text, count, btns) {
-  curSel = sel; setHold(true);
+  curSel = sel; tourSuspend(); setHold(true);
   const el = document.querySelector(sel), t = el.closest('section') || el;
-  const dd = el.closest('details'); if (dd && !dd.open) dd.open = true;     // collapsed section: open it so the tour can point at it
+  const dd = el.closest('details');
+  tourOpened.forEach(d => { if (d !== dd) d.open = false; }); tourOpened = tourOpened.filter(d => d === dd);   // close the section of the previous step
+  if (dd && !dd.open) { dd.open = true; tourOpened.push(dd); }      // collapsed section: open it so the tour can point at it
   tmask.style.display = 'block';
   tpop.innerHTML = '<h3></h3><p></p><div class="tf"><span class="tc"></span></div>';
   tpop.querySelector('h3').textContent = title; tpop.querySelector('p').textContent = text; tpop.querySelector('.tc').textContent = count;
   const f = tpop.querySelector('.tf');
-  btns.forEach(b => { const x = document.createElement('button'); x.textContent = b[0]; if (b[2]) x.className = 'pri'; x.onclick = b[1]; f.appendChild(x); });
+  btns.forEach(b => { const x = document.createElement('button'); x.textContent = b[0]; if (b[2]) x.className = 'pri'; x.onclick = () => { showSpin(); setTimeout(() => requestAnimationFrame(() => { try { b[1](); } finally { hideSpin(); syncWait(); } }), 0); }; f.appendChild(x); });
   tpop.style.display = 'block';
   t.scrollIntoView({ block: t.getBoundingClientRect().height > innerHeight * 0.6 ? 'start' : 'center', behavior: 'auto' });
-  place();
+  place(); hideSpin(); syncWait();
   const pb = f.querySelector('.pri'); if (pb) pb.focus({ preventScroll: true });
 }
-function hidePop() { curSel = null; tmask.style.display = tspot.style.display = tpop.style.display = 'none'; setHold(!!window.__landingOpen); }
+/* While a tour popup is open the camera views are switched off (less GPU work, so Next / Continue respond at once); they come back when it closes. */
+let tourCams = null, tourOpened = [];   // sections opened by a tour step (closed again when the tour popup closes)
+function tourSuspend() { try { const u = app.ui; if (tourCams === null && u && u.camsOn) { tourCams = { depth: u.depth }; u.setCams(false); } } catch (e) { tourCams = null; } }
+function tourResume() { try { if (tourCams) { const d = tourCams.depth; tourCams = null; app.ui.setCams(true); if (d) app.ui.setDepth(true); } } catch (e) { tourCams = null; } }
+function hidePop() { tourOpened.forEach(d => { d.open = false; }); tourOpened = []; if (!window.__landingOpen) tourResume(); curSel = null; tmask.style.display = tspot.style.display = tpop.style.display = 'none'; setHold(!!window.__landingOpen); syncWait(); }
 
 function gShow() {
   const s = TOUR[gi], last = gi === TOUR.length - 1, b = [['Skip', gEnd]];
@@ -4134,7 +4903,14 @@ function liveEnd(keep) { liveOn = false; hidePop(); try { localStorage.setItem('
 function liveStart() {
   if (gOn) gEnd(true);
   if (app.ops.replay) app.ops.goto(app.ops.hist.length - 1);
-  app.ops.paused = false; liveOn = true; liveSeen = new Set(); liveCheck();
+  app.ops.paused = false; liveOn = true; liveSeen = new Set();
+  const attempt = () => { try { liveCheck(); } catch (e) { try { app.ops.toast('Tour error: ' + e.message); } catch (x) { /* no toast */ } } syncWait(); };
+  attempt();
+  /* Watchdog: if no popup appeared (slow device, a hold left over from the landing page), release the hold and try again. */
+  let tries = 0; const iv = setInterval(() => {
+    if (!liveOn || liveSeen.size > 0 || ++tries > 12) { clearInterval(iv); return; }
+    if (!curSel) { if (app.hold && !window.__landingOpen && !gOn) setHold(false); attempt(); }
+  }, 700);
 }
 function liveCheck() {
   if (!liveOn || app.hold) return;
@@ -4154,6 +4930,33 @@ addEventListener('keydown', e => {
 
 /* ---------- 4. menu ---------- */
 $('resB').onclick = openResearch;
+/* Draggable menu button: drag the Menu pill anywhere; the menu opens toward the free side. Position is remembered (localStorage, if allowed). */
+(function () {
+  const dock = $('dock'), pill = dock.querySelector('.pills button'); if (!pill) return;
+  pill.style.touchAction = 'none';
+  const place = (x, y) => {                                   // x, y = top-left of the dock, clamped to the screen
+    const w = dock.offsetWidth, h = pill.offsetHeight, W = innerWidth, H = innerHeight;
+    x = Math.min(Math.max(8, x), W - pill.offsetWidth - 8); y = Math.min(Math.max(8, y), H - h - 8);
+    dock.style.left = x + 'px'; dock.style.top = y + 'px'; dock.style.right = 'auto'; dock.style.bottom = 'auto';
+    const right = x + pill.offsetWidth / 2 > W / 2, down = y + h / 2 < H / 2;      // which side has room
+    dock.style.alignItems = right ? 'flex-end' : 'flex-start'; dock.style.flexDirection = down ? 'column-reverse' : 'column';
+    if (right) { dock.style.left = 'auto'; dock.style.right = (W - x - pill.offsetWidth) + 'px'; }
+    if (!down) { dock.style.top = 'auto'; dock.style.bottom = (H - y - h) + 'px'; }      // menu opens upward: anchor the pill by its bottom edge
+    return { x, y };
+  };
+  let st = null, moved = false;
+  pill.addEventListener('pointerdown', e => { const r = pill.getBoundingClientRect(); st = { px: e.clientX, py: e.clientY, x: r.left, y: r.top }; moved = false; try { pill.setPointerCapture(e.pointerId); } catch (x) { /* ok */ } });
+  pill.addEventListener('pointermove', e => {
+    if (!st) return; const dx = e.clientX - st.px, dy = e.clientY - st.py;
+    if (!moved && Math.hypot(dx, dy) < 6) return; moved = true; place(st.x + dx, st.y + dy);
+  });
+  const end = () => { if (st && moved) { const r = pill.getBoundingClientRect(); try { localStorage.setItem('menuPos2', JSON.stringify({ x: r.left, y: r.top })); } catch (x) { /* ok */ } } st = null; };
+  pill.addEventListener('pointerup', end); pill.addEventListener('pointercancel', end);
+  pill.addEventListener('click', e => { if (moved) { e.stopImmediatePropagation(); e.preventDefault(); moved = false; } }, true);   // a drag is not a tap
+  try { const p = JSON.parse(localStorage.getItem('menuPos2') || 'null'); if (p) place(p.x, p.y); } catch (e) { /* ignore */ }
+  addEventListener('resize', () => { const r = pill.getBoundingClientRect(); if (dock.style.left || dock.style.right !== '') place(r.left, r.top); });
+})();
+
 /* collapsible sections (robot build): cameras render only while their section is open */
 const sCam = $('sCam'); if (sCam) sCam.addEventListener('toggle', () => { const u = app.ui; if (!u) return; if (!sCam.open) { if (u.camsOn) app.camPref = true; u.setCams(false); } else u.setCams(app.camPref !== false && app.camPref !== undefined ? app.camPref : !LITE); });
 
@@ -4167,10 +4970,10 @@ $('tlT').onclick = () => { $('tmenu').hidden = true; $('tl').hidden = !$('tl').h
 $('scenePanelB').onclick = () => { $('tmenu').hidden = true; app.farm.togglePanel(true); };
 $('modeInfo').textContent = LITE ? 'Light mode (iPhone): no post-processing, no bump maps, no extra lights, cameras off by default.' : 'Hyper-real mode (desktop): bump maps, contact shadows, wall ambient occlusion, dust, fog, color grading, antialiasing.';
 $('modeB').textContent = LITE ? 'Try hyper-real mode' : 'Switch to light mode';
-$('modeB').onclick = () => { location.search = '?crop=' + app.cropId + '&lite=' + (LITE ? 0 : 1); };
+$('modeB').onclick = () => { location.search = '?crop=' + app.cropId + '&robot=' + (app.robotKey || 'auto') + '&lite=' + (LITE ? 0 : 1); };
 
 /* ---------- 5. boot ---------- */
-function autoTour() { let seen = false; try { seen = !!localStorage.getItem('tourSeen'); } catch (e) { seen = false; } if (!seen && !window.ROBOT_MODE) liveStart(); /* robot build: the simulation runs at once; tours start from the menu */ }
+function autoTour() { let seen = false; try { seen = !!localStorage.getItem('tourSeen'); } catch (e) { seen = false; } if (window.ROBOT_MODE || !seen) liveStart(); /* robot build: the live tour starts after every landing page */ }
 function arm() { if (window.__landingOpen) { setHold(true); window.addEventListener('landingclosed', () => { setHold(false); autoTour(); }, { once: true }); } else autoTour(); }
 (function () {
   let started = false;
@@ -4178,7 +4981,7 @@ function arm() { if (window.__landingOpen) { setHold(true); window.addEventListe
     if (started) return; started = true;
     const wanted = new URLSearchParams(location.search).get('crop');
     if (window.__landingOpen) app.hold = true;
-    loadCrop(CROPS[wanted] ? wanted : 'mint');
+    loadCrop(CROPS[wanted] ? wanted : 'cherrytomato', new URLSearchParams(location.search).get('robot') || 'delta');   // defaults: cherry tomato + delta robot
   };
   if (window.__landingReady) go(); else { window.addEventListener('landingready', go); setTimeout(go, 15000); }
 })();
